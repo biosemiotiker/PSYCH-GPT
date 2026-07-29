@@ -1,0 +1,132 @@
+# Auto-generiert von setup_git_repos.sh (repariert 2026-04-28)
+# Nur Quellcode-Dateitypen tracken; große Daten/Binärdateien ausschließen
+
+# ============================================================================
+# AUSGESCHLOSSENE DATEITYPEN (große Daten, Binärdateien)
+# ============================================================================
+
+# Medizinische Bilder
+*.dcm
+*.nii
+*.nii.gz
+
+# Rohe Daten
+*.mat
+*.csv
+*.xlsx
+*.xls
+*.ods
+*.tsv
+*.dat
+*.tab
+
+# Audio/Video
+*.wav
+*.mp3
+*.m4a
+*.flac
+
+# Archive
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.gz
+*.rar
+
+# Transkripte/Rohdaten
+*.vtt
+*.srt
+
+# Modelle/Embeddings
+*.gguf
+*.bin
+*.safetensors
+*.npy
+*.pt
+*.pth
+
+# Bilder/Medien
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.tiff
+*.tif
+*.svg
+
+# PDF & Dokumente
+*.pdf
+*.docx
+*.doc
+*.mobi
+*.epub
+
+# MATLAB
+*.fig
+*.mexw64
+*.mexw32
+*.mexw16
+*.mexa64
+*.mexmaci64
+*.mexmaci
+*.mexa32
+*.mexglx
+*.mex
+*.m~
+*.asv
+*.dmat
+*.mdt
+*.matc
+
+# Logs & Job-Status
+*.save
+*.log
+*.stdout
+*.stderr
+*.stdlog
+*.running
+*.status.*
+*.submitted
+
+# BrainNetViewer / Netzwerk-Visualisierung
+*.edge
+*.node
+*.nv
+
+# Python compiled
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# R compiled
+*.Rda
+*.RData
+.Rhistory
+.Rprofile
+
+# ============================================================================
+# TIVOLI BACKUPS (falls lokal)
+# ============================================================================
+/tsm/
+/backup/
+.backup/
+
+# ============================================================================
+# NOTIZEN: Diese Dateitypen WERDEN getracked:
+# .py .R .Rmd .Rscript .m .sh .c .h .pl .html .md .txt
+# .ipynb .json (Config) .yaml .yml .xml .ini .cfg
+# ============================================================================
