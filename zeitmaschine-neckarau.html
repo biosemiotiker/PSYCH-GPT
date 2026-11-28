@@ -94,6 +94,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-of
 .opt.wrong .k{background:var(--bad)}
 .opt:disabled{cursor:default}
 .opt span.t{min-width:0}
+.chint{font-size:14px;color:var(--soft);margin:-6px 0 10px}
+.cloze{font-size:18px;line-height:2.3;margin:0 0 12px}
+.cgap{display:inline-flex;align-items:center;gap:4px;min-width:96px;min-height:34px;vertical-align:middle;border:none;border-bottom:3px solid var(--ink);background:#f6efe2;border-radius:8px 8px 2px 2px;padding:0 8px;margin:0 2px;font-size:17px;line-height:1.2}
+.cgap .cn{font-family:var(--display);font-size:12px;color:#fff;background:var(--soft);border-radius:6px;padding:1px 5px}
+.cgap .cw{font-weight:700}
+.cgap.sel{background:#ffe8d6;border-bottom-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.cgap.filled{background:#fff4c2}
+.cgap.right{background:var(--okbg);border-bottom-color:var(--ok)}.cgap.right .cn{background:var(--ok)}
+.cgap.wrong{background:var(--badbg);border-bottom-color:var(--bad)}.cgap.wrong .cn{background:var(--bad)}
+.cgap.wrong s{color:var(--bad);font-weight:400}
+.cbank{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed var(--gold);background:#fff9dd;border-radius:14px}
+.cword{border:2px solid var(--gold);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:700;font-size:16px;box-shadow:0 3px 0 var(--gold)}
+.cword:disabled{opacity:.3;box-shadow:none}
+.cword.gone{text-decoration:line-through}
+.next:disabled{opacity:.4;cursor:not-allowed}
 .jokers{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .joker{background:var(--card);border:2px dashed var(--soft);border-radius:14px;padding:6px 10px;font-family:var(--display);font-size:14.5px;display:inline-flex;gap:6px;align-items:center}
 .joker b{background:var(--ink);color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:13px;padding:0 6px}
@@ -178,7 +193,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 <script>
 "use strict";
 /* ---------- Daten ---------- */
-const HAND = [{"t": "epochen", "q": "Welche Epoche dauert bis heute am kürzesten? Rechne mit der Zeitleiste!", "o": ["die Urgeschichte", "das Altertum", "das Mittelalter", "die Neuzeit"], "c": 3, "x": "Die Neuzeit begann um 1500 und dauert erst etwa 525 Jahre. Das Mittelalter dauerte etwa 1000 Jahre, das Altertum etwa 3500 Jahre."}, {"t": "epochen", "q": "Wie lange dauerte das Altertum ungefähr?", "o": ["etwa 500 Jahre", "etwa 1000 Jahre", "etwa 2500 Jahre", "etwa 3500 Jahre"], "c": 3, "x": "Von 3000 v. Chr. bis zum Jahr 0 sind es 3000 Jahre, dann noch 500 Jahre bis 500 n. Chr. Zusammen also etwa 3500 Jahre."}, {"t": "epochen", "q": "Warum begann das Altertum nicht überall auf der Welt zur gleichen Zeit?", "o": ["Weil die Schrift im Orient viel früher erfunden wurde als bei uns.", "Weil sich die Könige nicht auf ein Datum einigen konnten.", "Weil die Römer die Schrift in Ägypten verboten hatten.", "Weil es in manchen Ländern noch keine Steine gab."], "c": 0, "x": "Eine Epoche beginnt nicht an einem bestimmten Tag. In Ägypten und im Orient gab es die Schrift schon tausende Jahre früher als bei uns."}, {"t": "epochen", "q": "Ein Archäologe findet einen Faustkeil und Tierknochen, aber nirgends Schrift. Aus welcher Epoche stammt der Fund am wahrscheinlichsten?", "o": ["aus dem Altertum", "aus dem Mittelalter", "aus der Urgeschichte", "aus der Neuzeit"], "c": 2, "x": "Ein Faustkeil ist ein Steinwerkzeug. Und wo es keine Schrift gibt, sind wir in der Urgeschichte."}, {"t": "epochen", "q": "Welches Ereignis passt NICHT zum Übergang vom Mittelalter zur Neuzeit?", "o": ["Christoph Kolumbus erreicht Amerika.", "Johannes Gutenberg erfindet den Buchdruck.", "Das Römische Reich zerfällt.", "Das alles geschieht ungefähr um das Jahr 1500."], "c": 2, "x": "Der Zerfall des Römischen Reiches (um 500 n. Chr.) beendete das Altertum, nicht das Mittelalter."}, {"t": "steinzeit", "q": "Woher wissen wir heute, dass in der Steinzeit schon Menschen bei Mannheim lebten, obwohl sie nichts aufgeschrieben haben?", "o": ["aus alten Büchern der Steinzeitmenschen", "Archäologen haben Werkzeuge und Scherben von Tongefäßen gefunden.", "aus Briefen, die die Römer geschrieben haben", "Christoph Kolumbus hat davon berichtet."], "c": 1, "x": "Aus der Urgeschichte gibt es keine Texte. Funde im Boden sind deshalb die wichtigsten Quellen."}, {"t": "steinzeit", "q": "Die Menschen benutzten auch Holz und Knochen. Warum heißt die Zeit trotzdem „Steinzeit“?", "o": ["Stein war das wichtigste harte Material, und Steinwerkzeuge findet man bis heute. Holz ist meist verrottet.", "Weil die Menschen in Häusern aus Stein wohnten.", "Weil die Menschen Steine als Geld benutzten.", "Weil Metall schon bekannt, aber zu teuer war."], "c": 0, "x": "Aus Stein machte man Faustkeile, Messer und Speerspitzen. Weil Stein nicht verrottet, sind diese Werkzeuge bis heute erhalten."}, {"t": "steinzeit", "q": "Beim Schlagfeuer fallen die Funken auf Zunder. Was ist Zunder?", "o": ["ein Stein, der beim Schlagen Funken sprüht", "leicht brennbares, trockenes Material wie Baumpilz, Moos oder trockenes Gras", "ein Holzstab zum Feuerbohren", "ein Gefäß aus Ton, in dem man Glut trägt"], "c": 1, "x": "Der Stein, der Funken sprüht, ist der Feuerstein bzw. Pyrit. Der Zunder fängt den Funken auf und beginnt zu glimmen."}, {"t": "steinzeit", "q": "In der Jungsteinzeit veränderte sich das Leben stark. Was war neu?", "o": ["Die Menschen wurden sesshaft, bauten Getreide an und stellten Tongefäße her.", "Die Menschen bauten die ersten Burgen aus Stein.", "Die Menschen schrieben ihre Geschichten in Büchern auf.", "Die Menschen zogen noch häufiger als vorher umher."], "c": 0, "x": "Wer Getreide anbaut, muss bis zur Ernte bleiben. So entstanden feste Siedlungen, auch bei Neckarau um 4000 v. Chr."}, {"t": "steinzeit", "q": "Warum siedelten Menschen schon in der Steinzeit in der Gegend von Neckarau?", "o": ["Weil die Römer dort schon Straßen gebaut hatten.", "Weil sie dort im Schutz einer Burg wohnen konnten.", "Weil Rhein und Neckar Wasser und Fisch lieferten und der Boden fruchtbar war.", "Weil der Kurfürst ihnen dort Land schenkte."], "c": 2, "x": "Römer, Burgen und Kurfürsten kamen erst viel später. In der Steinzeit zählte die Natur: Wasser, Fisch und guter Boden."}, {"t": "altertum", "q": "Welche Gruppe nennt NUR Kulturen des Altertums?", "o": ["Ägypter, Griechen, Römer", "Ägypter, Ritter, Römer", "Griechen, Römer, Wikinger", "Steinzeitjäger, Ägypter, Griechen"], "c": 0, "x": "Ritter und Wikinger gehören ins Mittelalter, die Steinzeitjäger in die Urgeschichte."}, {"t": "altertum", "q": "Welche Aussage über die Römer in unserer Gegend ist FALSCH?", "o": ["Sie bauten Kastelle, um ihre Grenze zu schützen.", "Sie brachten Münzen, Badehäuser und eine Schrift mit.", "Rhein und Neckar waren für sie wichtige Verkehrswege.", "Sie gründeten im Jahr 1607 die Stadt Mannheim."], "c": 3, "x": "Die Römer waren vor etwa 2000 Jahren hier und zogen nach einigen Jahrhunderten wieder ab. Mannheim wurde 1607 Stadt."}, {"t": "altertum", "q": "Aus welcher Zeit stammen die römischen Funde aus Neckarau?", "o": ["um 4000 v. Chr.", "aus dem Jahr 871", "aus dem 15. Jahrhundert", "aus dem 2. Jahrhundert n. Chr."], "c": 3, "x": "Das 2. Jahrhundert n. Chr. sind die Jahre 101 bis 200, also mitten in der Römerzeit."}, {"t": "mittelalter", "q": "„Neckarau wurde 871 erstmals urkundlich erwähnt.“ Was bedeutet das genau?", "o": ["Neckarau wurde im Jahr 871 gegründet.", "Im Jahr 871 wurde Neckarau zum ersten Mal in einem Schriftstück genannt. Das Dorf kann also schon älter sein.", "Im Jahr 871 wurde Neckarau zerstört und neu gebaut.", "Im Jahr 871 kam Neckarau zu Mannheim."], "c": 1, "x": "Eine Urkunde ist ein wichtiges Schriftstück. Dass Neckarau darin genannt wird, heißt nur: Spätestens 871 gab es das Dorf."}, {"t": "mittelalter", "q": "Wem gehörte das Dorf Neckarau im Mittelalter?", "o": ["zuerst dem Bistum Speyer, später dem Erzbischof von Mainz", "zuerst dem römischen Kaiser, später der Stadt Heidelberg", "zuerst der Stadt Mannheim, später dem König von Frankreich", "zuerst dem Bistum Worms, später als Lehen der Pfalzgrafschaft bei Rhein"], "c": 3, "x": "Ein Lehen ist Land, das ein Herr jemandem überlässt. Dafür schuldet der Lehnsmann ihm Treue und Dienste."}, {"t": "mittelalter", "q": "Welche Zuordnung der Stände und ihrer Aufgaben stimmt?", "o": ["Geistliche: kämpfen · Adel: beten · Bauern: arbeiten", "Geistliche: arbeiten · Adel: beten · Bauern: kämpfen", "Geistliche: beten · Adel: schützen und kämpfen · Bauern: arbeiten", "Geistliche: schützen · Adel: arbeiten · Bauern: beten"], "c": 2, "x": "Man sagte im Mittelalter: Die einen beten, die anderen kämpfen, die dritten arbeiten."}, {"t": "mittelalter", "q": "Welcher Satz beschreibt die Ständegesellschaft richtig?", "o": ["Jedes Kind durfte sich seinen Stand selbst aussuchen.", "Man wurde in seinen Stand hineingeboren und blieb meistens sein Leben lang darin.", "Die Bauern hatten die meisten Rechte, weil sie am meisten arbeiteten.", "Alle Stände mussten gleich viele Abgaben zahlen."], "c": 1, "x": "Ein Bauernkind wurde fast immer wieder Bauer. Gerade die Bauern mussten Abgaben an ihren Herrn zahlen."}, {"t": "mittelalter", "q": "In welchem Teil der Burg wohnte die Familie des Burgherrn?", "o": ["im Bergfried", "im Palas", "auf dem Wehrgang", "im Burggraben"], "c": 1, "x": "Der Palas war das Wohnhaus mit dem großen Saal. In den Bergfried flüchtete man nur bei großer Gefahr, auf dem Wehrgang standen die Verteidiger."}, {"t": "mannheim", "q": "Welcher Grund erklärt NICHT, warum Neckarau und Mannheim oft wieder aufgebaut werden mussten?", "o": ["die Zerstörungen im Dreißigjährigen Krieg", "die Kriege im 18. Jahrhundert, in denen Neckarau sogar Hauptquartier war", "ein großer Vulkanausbruch am Rhein", "die Kämpfe zwischen wechselnden Herrschern"], "c": 2, "x": "Am Rhein gab es keinen Vulkanausbruch. Es waren vor allem Kriege, die die Orte immer wieder zerstörten."}, {"t": "mannheim", "q": "Welche Reihenfolge ist richtig?", "o": ["Neckarau wird erwähnt → Mannheim wird Stadt → Carl Benz fährt Auto → Neckarau kommt zu Mannheim", "Mannheim wird Stadt → Neckarau wird erwähnt → Neckarau kommt zu Mannheim → Carl Benz fährt Auto", "Neckarau wird erwähnt → Carl Benz fährt Auto → Mannheim wird Stadt → Neckarau kommt zu Mannheim", "Mannheim wird Stadt → Carl Benz fährt Auto → Neckarau wird erwähnt → Neckarau kommt zu Mannheim"], "c": 0, "x": "871 Erwähnung Neckaraus, 1607 Stadtrecht für Mannheim, 1886 das Auto von Carl Benz, 1899 Eingemeindung Neckaraus."}].concat([
+const HAND = [{"t": "epochen", "q": "Welche Epoche dauert bis heute am kürzesten? Rechne mit der Zeitleiste!", "o": ["die Urgeschichte", "das Altertum", "das Mittelalter", "die Neuzeit"], "c": 3, "x": "Die Neuzeit begann um 1500 und dauert erst etwa 525 Jahre. Das Mittelalter dauerte etwa 1000 Jahre, das Altertum etwa 3500 Jahre."}, {"t": "epochen", "q": "Wie lange dauerte das Altertum ungefähr?", "o": ["etwa 500 Jahre", "etwa 1000 Jahre", "etwa 2500 Jahre", "etwa 3500 Jahre"], "c": 3, "x": "Von 3000 v. Chr. bis zum Jahr 0 sind es 3000 Jahre, dann noch 500 Jahre bis 500 n. Chr. Zusammen also etwa 3500 Jahre."}, {"t": "epochen", "q": "Warum begann das Altertum nicht überall auf der Welt zur gleichen Zeit?", "o": ["Weil die Schrift im Orient viel früher erfunden wurde als bei uns.", "Weil sich die Könige nicht auf ein Datum einigen konnten.", "Weil die Römer die Schrift in Ägypten verboten hatten.", "Weil es in manchen Ländern noch keine Steine gab."], "c": 0, "x": "Eine Epoche beginnt nicht an einem bestimmten Tag. In Ägypten und im Orient gab es die Schrift schon tausende Jahre früher als bei uns."}, {"t": "epochen", "q": "Ein Archäologe findet einen Faustkeil und Tierknochen, aber nirgends Schrift. Aus welcher Epoche stammt der Fund am wahrscheinlichsten?", "o": ["aus dem Altertum", "aus dem Mittelalter", "aus der Urgeschichte", "aus der Neuzeit"], "c": 2, "x": "Ein Faustkeil ist ein Steinwerkzeug. Und wo es keine Schrift gibt, sind wir in der Urgeschichte."}, {"t": "epochen", "q": "Welches Ereignis passt NICHT zum Übergang vom Mittelalter zur Neuzeit?", "o": ["Christoph Kolumbus erreicht Amerika.", "Johannes Gutenberg erfindet den Buchdruck.", "Das Römische Reich zerfällt.", "Das alles geschieht ungefähr um das Jahr 1500."], "c": 2, "x": "Der Zerfall des Römischen Reiches (um 500 n. Chr.) beendete das Altertum, nicht das Mittelalter."}, {"t": "steinzeit", "q": "Woher wissen wir heute, dass in der Steinzeit schon Menschen bei Mannheim lebten, obwohl sie nichts aufgeschrieben haben?", "o": ["aus alten Büchern der Steinzeitmenschen", "Archäologen haben Werkzeuge und Scherben von Tongefäßen gefunden.", "aus Briefen, die die Römer geschrieben haben", "Christoph Kolumbus hat davon berichtet."], "c": 1, "x": "Aus der Urgeschichte gibt es keine Texte. Funde im Boden sind deshalb die wichtigsten Quellen."}, {"t": "steinzeit", "q": "Die Menschen benutzten auch Holz und Knochen. Warum heißt die Zeit trotzdem „Steinzeit“?", "o": ["Stein war das wichtigste harte Material, und Steinwerkzeuge findet man bis heute. Holz ist meist verrottet.", "Weil die Menschen in Häusern aus Stein wohnten.", "Weil die Menschen Steine als Geld benutzten.", "Weil Metall schon bekannt, aber zu teuer war."], "c": 0, "x": "Aus Stein machte man Faustkeile, Messer und Speerspitzen. Weil Stein nicht verrottet, sind diese Werkzeuge bis heute erhalten."}, {"t": "steinzeit", "q": "Beim Schlagfeuer fallen die Funken auf Zunder. Was ist Zunder?", "o": ["ein Stein, der beim Schlagen Funken sprüht", "leicht brennbares, trockenes Material wie Baumpilz, Moos oder trockenes Gras", "ein Holzstab zum Feuerbohren", "ein Gefäß aus Ton, in dem man Glut trägt"], "c": 1, "x": "Der Stein, der Funken sprüht, ist der Feuerstein bzw. Pyrit. Der Zunder fängt den Funken auf und beginnt zu glimmen."}, {"t": "steinzeit", "q": "In der Jungsteinzeit veränderte sich das Leben stark. Was war neu?", "o": ["Die Menschen wurden sesshaft, bauten Getreide an und stellten Tongefäße her.", "Die Menschen bauten die ersten Burgen aus Stein.", "Die Menschen schrieben ihre Geschichten in Büchern auf.", "Die Menschen zogen noch häufiger als vorher umher."], "c": 0, "x": "Wer Getreide anbaut, muss bis zur Ernte bleiben. So entstanden feste Siedlungen, auch bei Neckarau um 4000 v. Chr."}, {"t": "steinzeit", "q": "Warum siedelten Menschen schon in der Steinzeit in der Gegend von Neckarau?", "o": ["Weil die Römer dort schon Straßen gebaut hatten.", "Weil sie dort im Schutz einer Burg wohnen konnten.", "Weil Rhein und Neckar Wasser und Fisch lieferten und der Boden fruchtbar war.", "Weil der Kurfürst ihnen dort Land schenkte."], "c": 2, "x": "Römer, Burgen und Kurfürsten kamen erst viel später. In der Steinzeit zählte die Natur: Wasser, Fisch und guter Boden."}, {"t": "altertum", "q": "Welche Gruppe nennt NUR Kulturen des Altertums?", "o": ["Ägypter, Griechen, Römer", "Ägypter, Ritter, Römer", "Griechen, Römer, Wikinger", "Steinzeitjäger, Ägypter, Griechen"], "c": 0, "x": "Ritter und Wikinger gehören ins Mittelalter, die Steinzeitjäger in die Urgeschichte."}, {"t": "altertum", "q": "Welche Aussage über die Römer in unserer Gegend ist FALSCH?", "o": ["Sie bauten Kastelle, um ihre Grenze zu schützen.", "Sie brachten Münzen, Badehäuser und eine Schrift mit.", "Rhein und Neckar waren für sie wichtige Verkehrswege.", "Sie gründeten im Jahr 1607 die Stadt Mannheim."], "c": 3, "x": "Die Römer waren vor etwa 2000 Jahren hier und zogen nach einigen Jahrhunderten wieder ab. Mannheim wurde 1607 Stadt."}, {"t": "altertum", "q": "Aus welcher Zeit stammen die römischen Funde aus Neckarau?", "o": ["um 4000 v. Chr.", "aus dem Jahr 871", "aus dem 15. Jahrhundert", "aus dem 2. Jahrhundert n. Chr."], "c": 3, "x": "Das 2. Jahrhundert n. Chr. sind die Jahre 101 bis 200, also mitten in der Römerzeit."}, {"t": "mittelalter", "q": "„Neckarau wurde 871 erstmals urkundlich erwähnt.“ Was bedeutet das genau?", "o": ["Neckarau wurde im Jahr 871 gegründet.", "Im Jahr 871 wurde Neckarau zum ersten Mal in einem Schriftstück genannt. Das Dorf kann also schon älter sein.", "Im Jahr 871 wurde Neckarau zerstört und neu gebaut.", "Im Jahr 871 kam Neckarau zu Mannheim."], "c": 1, "x": "Eine Urkunde ist ein wichtiges Schriftstück. Dass Neckarau darin genannt wird, heißt nur: Spätestens 871 gab es das Dorf."}, {"t": "mittelalter", "q": "Wem gehörte das Dorf Neckarau im Mittelalter?", "o": ["zuerst dem Bistum Speyer, später dem Erzbischof von Mainz", "zuerst dem römischen Kaiser, später der Stadt Heidelberg", "zuerst der Stadt Mannheim, später dem König von Frankreich", "zuerst dem Bistum Worms, später als Lehen der Pfalzgrafschaft bei Rhein"], "c": 3, "x": "Ein Lehen ist Land, das ein Herr jemandem überlässt. Dafür schuldet der Lehnsmann ihm Treue und Dienste."}, {"t": "mittelalter", "q": "Welche Zuordnung der Stände und ihrer Aufgaben stimmt?", "o": ["Geistliche: kämpfen · Adel: beten · Bauern: arbeiten", "Geistliche: arbeiten · Adel: beten · Bauern: kämpfen", "Geistliche: beten · Adel: schützen und kämpfen · Bauern: arbeiten", "Geistliche: schützen · Adel: arbeiten · Bauern: beten"], "c": 2, "x": "Man sagte im Mittelalter: Die einen beten, die anderen kämpfen, die dritten arbeiten."}, {"t": "mittelalter", "q": "Welcher Satz beschreibt die Ständegesellschaft richtig?", "o": ["Jedes Kind durfte sich seinen Stand selbst aussuchen.", "Man wurde in seinen Stand hineingeboren und blieb meistens sein Leben lang darin.", "Die Bauern hatten die meisten Rechte, weil sie am meisten arbeiteten.", "Alle Stände mussten gleich viele Abgaben zahlen."], "c": 1, "x": "Ein Bauernkind wurde fast immer wieder Bauer. Gerade die Bauern mussten Abgaben an ihren Herrn zahlen."}, {"t": "mittelalter", "q": "In welchem Teil der Burg wohnte die Familie des Burgherrn?", "o": ["im Bergfried", "im Palas", "auf dem Wehrgang", "im Burggraben"], "c": 1, "x": "Der Palas war das Wohnhaus mit dem großen Saal. In den Bergfried flüchtete man nur bei großer Gefahr, auf dem Wehrgang standen die Verteidiger."}, {"t": "mannheim", "q": "Welcher Grund erklärt NICHT, warum Neckarau und Mannheim oft wieder aufgebaut werden mussten?", "o": ["die Zerstörungen im Dreißigjährigen Krieg", "die Kriege im 18. Jahrhundert, in denen Neckarau sogar Hauptquartier war", "ein großer Vulkanausbruch am Rhein", "die Kämpfe zwischen wechselnden Herrschern"], "c": 2, "x": "Am Rhein gab es keinen Vulkanausbruch. Es waren vor allem Kriege, die die Orte immer wieder zerstörten."}, {"t": "mannheim", "q": "Welche Reihenfolge ist richtig?", "o": ["Neckarau wird erwähnt → Mannheim wird Stadt → Carl Benz fährt Auto → Neckarau kommt zu Mannheim", "Mannheim wird Stadt → Neckarau wird erwähnt → Neckarau kommt zu Mannheim → Carl Benz fährt Auto", "Neckarau wird erwähnt → Carl Benz fährt Auto → Mannheim wird Stadt → Neckarau kommt zu Mannheim", "Mannheim wird Stadt → Carl Benz fährt Auto → Neckarau wird erwähnt → Neckarau kommt zu Mannheim"], "c": 0, "x": "871 Erwähnung Neckaraus, 1607 Stadtrecht für Mannheim, 1886 das Auto von Carl Benz, 1899 Eingemeindung Neckaraus."}].filter(h=>!/Rechne|Wie lange dauerte/.test(h.q)).concat([
  {t:"altertum",q:"Welche Gruppe gehört NICHT zu den Kulturen des Altertums?",o:["die Mesopotamier","die Germanen","die Griechen","die Ritter"],c:3,x:"Mesopotamier, Germanen und Griechen lebten im Altertum. Ritter gab es erst im Mittelalter."},
  {t:"altertum",q:"Wo lebten die Mesopotamier?",o:["zwischen den Flüssen Euphrat und Tigris, im heutigen Irak","am Nil in Ägypten","zwischen Rhein und Neckar","in Griechenland am Mittelmeer"],c:0,x:"„Mesopotamien“ heißt „Land zwischen den Flüssen“. Gemeint sind Euphrat und Tigris."},
  {t:"altertum",q:"Welche Schrift erfanden die Sumerer in Mesopotamien vor etwa 5000 Jahren?",o:["die Hieroglyphen","die Keilschrift","die lateinische Schrift","den Buchdruck"],c:1,x:"Die Keilschrift wurde mit einem Griffel in weichen Ton gedrückt. Hieroglyphen waren die Schrift der Ägypter."},
@@ -263,6 +278,35 @@ const TERMS=[
  ["Epoche","ein langer Zeitabschnitt der Geschichte","epochen","zeit"],
  ["Neuzeit","die Epoche, die um 1500 mit der Entdeckung Amerikas begann","epochen","zeit"],
  ["Altertum","die Epoche, die mit der Erfindung der Schrift begann","epochen","zeit"]];
+// Lückentexte: [[...]] = mögliche Lücke; pro Runde werden 4 davon zufällig ausgewählt
+const CLOZE=[
+ {id:"epo",t:"epochen",title:"Die Epochen der Geschichte",d:["Carl Benz","Ritter","Pest"],
+  x:"Urgeschichte bis 3000 v. Chr., Altertum bis 500 n. Chr., Mittelalter bis 1500, danach Neuzeit.",
+  s:"Die älteste Epoche heißt [[Urgeschichte]]. Aus dieser Zeit gibt es keine schriftlichen Überlieferungen. Mit der Erfindung der [[Schrift]] begann um 3000 v. Chr. das [[Altertum]]. Es endete um 500 n. Chr., als das [[Römische Reich]] zerfiel. Danach kam das [[Mittelalter]]. Mit der Entdeckung Amerikas durch [[Kolumbus]] begann die [[Neuzeit]]."},
+ {id:"stz",t:"steinzeit",title:"Das Leben in der Steinzeit",d:["Eisen","Ritter","Kartoffeln"],
+  x:"Erst Jäger und Sammler, die umherzogen, später sesshafte Bauern. Kartoffeln kamen erst nach Kolumbus aus Amerika.",
+  s:"Die Menschen der frühen Steinzeit waren [[Jäger]] und Sammler. Weil sie den Tieren folgten, zogen sie oft weiter und wohnten in Zelten oder [[Höhlen]]. Ihre Werkzeuge stellten sie aus Stein, [[Knochen]] und Holz her. Später wurden die Menschen [[sesshaft]]: Sie bauten [[Getreide]] an und stellten Gefäße aus [[Ton]] her. Rhein und Neckar lieferten Wasser und [[Fisch]]."},
+ {id:"feu",t:"steinzeit",title:"Feuer in der Steinzeit",d:["Streichholz","Wasser","Glas"],
+  x:"Zwei Wege zum Feuer: Funken aus Feuerstein und Pyrit oder Hitze durch Reibung beim Feuerbohren.",
+  s:"Beim Schlagfeuer schlug man [[Feuerstein]] auf [[Pyrit]]. Die Funken fielen auf trockenen [[Zunder]], zum Beispiel Baumpilz oder Moos. Dann pustete man vorsichtig, bis eine [[Flamme]] entstand. Beim Feuerbohren drehte man einen [[Holzstab]] sehr schnell. Durch die [[Reibung]] wurde das Holz so heiß, dass es glühte."},
+ {id:"alt",t:"altertum",title:"Die Kulturen des Altertums",d:["Ritter","Burgen","Hieroglyphen"],
+  x:"Ägypter, Griechen und Römer sind sicher. Als vierte Kultur kommen Germanen oder Mesopotamier in Frage.",
+  s:"Im Altertum lebten die [[Ägypter]] am Nil und bauten [[Pyramiden]]. Die [[Griechen]] erfanden die Olympischen Spiele. Die [[Römer]] bauten am Rhein [[Kastelle]], um ihre Grenze zu schützen. Auf der anderen Seite des Rheins lebten die [[Germanen]]. In Mesopotamien erfanden die Sumerer die [[Keilschrift]]."},
+ {id:"rom",t:"altertum",title:"Die Römer in unserer Gegend",d:["500","Main","Burgen"],
+  x:"Die Römer waren vor etwa 2000 Jahren hier. Aus Neckarau gibt es Funde aus dem 2. Jahrhundert n. Chr.",
+  s:"Vor etwa [[2000]] Jahren kamen die Römer in unsere Gegend. Sie bauten [[Straßen]], Häuser und Kastelle. Die Lage an [[Rhein]] und Neckar war wichtig für Handel, Verkehr und Militär. Die Römer brachten [[Münzen]], Badehäuser und eine [[Schrift]] mit. Nach einigen Jahrhunderten verließen sie das Gebiet wieder."},
+ {id:"sta",t:"mittelalter",title:"Die Ständegesellschaft",d:["Pharao","Händler","Römer"],
+  x:"Die einen beten, die anderen kämpfen, die dritten arbeiten. Über allen stand der König.",
+  s:"Im Mittelalter war die Gesellschaft in [[Stände]] eingeteilt. Ganz oben stand der [[König]]. Die [[Geistlichen]] beteten, der [[Adel]] kämpfte und schützte, und die [[Bauern]] arbeiteten und ernährten alle. Man wurde in seinen Stand [[hineingeboren]]."},
+ {id:"brg",t:"mittelalter",title:"Die Burg",d:["Kastell","Pyramide","Kapelle"],
+  x:"Bergfried, Palas, Wehrgang, Zinnen, Burggraben und Zugbrücke sind die wichtigsten Teile einer Burg.",
+  s:"Der höchste Turm der Burg heißt [[Bergfried]]. Im [[Palas]] wohnte die Familie des Burgherrn. Oben auf der Ringmauer liefen die Verteidiger über den [[Wehrgang]] und versteckten sich hinter den [[Zinnen]]. Um die Burg lag ein tiefer [[Burggraben]]. Bei Gefahr zog man die [[Zugbrücke]] hoch."},
+ {id:"nec",t:"mannheim",title:"Neckarau und Mannheim",d:["1886","Speyer","Schloss"],
+  x:"871 erste Erwähnung, 1607 Stadtrecht für Mannheim, 1899 kommt Neckarau zu Mannheim.",
+  s:"Neckarau wurde [[871]] zum ersten Mal in einer [[Urkunde]] erwähnt. Im Mittelalter gehörte das Dorf zeitweise dem Bistum [[Worms]], später als [[Lehen]] zur Pfalzgrafschaft bei Rhein. Im Jahr [[1607]] bekam Mannheim das Stadtrecht, und Kurfürst Friedrich IV. ließ eine [[Festung]] bauen. Im Dreißigjährigen [[Krieg]] wurde die Stadt stark zerstört. Seit [[1899]] gehört Neckarau zu Mannheim."},
+ {id:"mhm",t:"mannheim",title:"Mannheim in der Neuzeit",d:["Kolumbus","Bergfried","Pyramide"],
+  x:"Residenzstadt im 18. Jahrhundert, Mannheimer Schule, Benz-Auto 1886, Wasserturm als Wahrzeichen.",
+  s:"Im 18. Jahrhundert war Mannheim eine [[Residenzstadt]]. Dort wohnte und regierte der [[Kurfürst]]. Damals entstand das große [[Barockschloss]]. Das berühmte Orchester am Hof nannte man die Mannheimer [[Schule]]. Im Jahr 1886 fuhr hier das erste Automobil von [[Carl Benz]]. Heute ist der [[Wasserturm]] das Wahrzeichen der Stadt."}];
 const LERN=[
  ["Epochen und Zeiten","Urgeschichte bis etwa 3000 v. Chr. · Altertum etwa 3000 v. Chr. bis 500 n. Chr. · Mittelalter etwa 500 bis 1500 · Neuzeit seit etwa 1500 (bis heute)."],
  ["Womit endeten die Epochen?","Die Urgeschichte endet mit der Erfindung der Schrift. Das Altertum endet mit dem Zerfall des Römischen Reiches und dem Rückzug der Römer. Das Mittelalter endet mit der Entdeckung Amerikas durch Kolumbus (1492); etwa zur gleichen Zeit erfand Gutenberg den Buchdruck."],
@@ -298,6 +342,7 @@ const fmtY=y=>y<0?`${-y} v. Chr.`:String(y);
 const KEY="zeitmaschine-neckarau-v1";
 let save={name:"Clara",xp:0,stickers:[],best:{runde:0,blitz:0},mistakes:[],sound:true,topics:Object.keys(TOPICS)};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)save=Object.assign(save,s)}catch(e){}
+save.mistakes=(save.mistakes||[]).filter(m=>m&&!/^m[hb]/.test(m.key)&&!/Rechne|Wie lange dauerte|Wie viele Jahre/.test(m.q||""));
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 
 /* ---------- Fragen-Generator ---------- */
@@ -330,12 +375,13 @@ const GEN={
      return makeQ(tgt.t,`Welches Ereignis geschah als ${first?"ERSTES":"LETZTES"}?`,tgt.n,s.filter(e=>e!==tgt).map(e=>({t:e.n,why:`Das war ${e.lab}.`})),
        "Die richtige Reihenfolge: "+s.map(e=>`${e.n} (${e.lab})`).join(" → ")+".","o"+s.map(e=>e.y).join())}
    return null},
- math(){if(!inT("mannheim")&&!inT("epochen")&&!inT("mittelalter"))return null;
-   const ex=EVENTS.filter(e=>e.exact&&e.y!==1618);
-   if(Math.random()<.35){const ev=pick(ex);const d=NOW-ev.y;
-     return mathQ(ev.t,`Wie viele Jahre ist es her, dass ${ev.s.replace(/^(\S+) (.*)$/,"$2 $1")}? Wir haben das Jahr ${NOW}.`,d,`${NOW} − ${ev.y}`,"mh"+ev.y)}
-   const [a,b]=shuffle(ex).slice(0,2).sort((p,q)=>p.y-q.y);const d=b.y-a.y;
-   return mathQ(b.t,`Wie viele Jahre liegen zwischen ${a.g} (${a.y}) und ${b.g} (${b.y})?`,d,`${b.y} − ${a.y}`,"mb"+a.y+b.y)},
+ cloze(){const pool=CLOZE.filter(c=>inT(c.t));if(!pool.length)return null;const c=pick(pool);
+   const parts=c.s.split(/\[\[(.+?)\]\]/);const cand=[];for(let i=1;i<parts.length;i+=2)cand.push(i);
+   const chosen=shuffle(cand).slice(0,4).sort((a,b)=>a-b);
+   const segs=[];let txt="";const gaps=[];
+   parts.forEach((p,i)=>{if(i%2===0)txt+=p;else if(chosen.includes(i)){segs.push(txt);txt="";gaps.push(p)}else txt+=p});segs.push(txt);
+   const bank=shuffle(gaps.concat(shuffle(c.d).slice(0,2)));
+   return {type:"cloze",topic:c.t,q:c.title,segs,gaps,bank,dis:c.d,exp:c.x,key:"c"+c.id+chosen.join("-")}},
  term(){const pool=TERMS.filter(t=>inT(t[2]));if(!pool.length)return null;const T=pick(pool);
    const same=shuffle(TERMS.filter(x=>x!==T&&x[3]===T[3])),rest=shuffle(TERMS.filter(x=>x!==T&&x[3]!==T[3]));
    const ds=same.concat(rest).slice(0,3);
@@ -343,10 +389,7 @@ const GEN={
    return makeQ(T[2],`Wie nennt man das: ${T[1]}?`,T[0],ds.map(d=>({t:d[0],why:`„${d[0]}“ ist ${d[1]}.`})),`Das ist „${T[0]}“: ${T[1]}.`,"tb"+T[0])}
 };
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
-function mathQ(topic,q,d,calc,key){
-  const c=shuffle([d+100,d-100,d+10,d-10,d+1,d-1].filter(v=>v>0&&v!==d)).slice(0,3);
-  return makeQ(topic,q,d+" Jahre",c.map(v=>({t:v+" Jahre",why:`Rechne nochmal: ${calc} = ${d}, nicht ${v}.`})),`Rechnung: ${calc} = ${d} Jahre.`,key)}
-const WEIGHTS=[["hand",28],["epoch",14],["not",10],["year",14],["order",10],["math",9],["term",18]];
+const WEIGHTS=[["hand",24],["epoch",13],["not",9],["year",12],["order",9],["term",16],["cloze",20]];
 function generate(used){
   for(let i=0;i<60;i++){let r=rnd(103),g="hand";for(const [k,w] of WEIGHTS){if(r<w){g=k;break}r-=w}
     const q=GEN[g]();if(q&&!used.has(q.key)){used.add(q.key);return q}}
@@ -403,6 +446,7 @@ function home(){
     <div class="rule"><span class="ri">🪙</span><div><b>Römische Goldmünze</b>Aus der Truhe: Die nächsten 3 Fragen zählen doppelt.</div></div>
     <div class="rule"><span class="ri">🃏</span><div><b>Joker</b>🪨 Faustkeil streicht zwei falsche Antworten. 📊 Klassen-Umfrage zeigt, was die Klasse tippt. 🛸 Zeitsprung überspringt eine Frage, ohne die Serie zu verlieren.</div></div>
     <div class="rule"><span class="ri">🪃</span><div><b>Bumerang</b>Eine falsche Frage kommt kurz danach zurück. Jetzt richtig? Comeback-Bonus +15!</div></div>
+    <div class="rule"><span class="ri">✏️</span><div><b>Lückentexte</b>Alle Lücken richtig: +5 Lücken-Profi-Bonus. Teilweise richtig: 3 Punkte pro richtiger Lücke.</div></div>
     <div class="rule"><span class="ri">📒</span><div><b>Sammelalbum</b>14 Sticker von Mammut Max bis zum Wasserturm. Manche gibt es nur für Rekorde.</div></div>
   </div></div>
   <div class="best"><span>🏆 Rekord Zeitreise-Runde: ${save.best.runde}</span><span>⚡ Rekord Blitzrunde: ${save.best.blitz}</span></div>`;
@@ -454,23 +498,33 @@ function renderQ(){
   <div class="progress"><i style="width:${prog}%"></i></div>
   <article class="qcard">
     <div class="qmeta"><span class="tag">${te} ${tn}</span>${q.dueAt!==undefined?`<span class="boom">🪃 Bumerang-Frage</span>`:""}${q.fromMist?`<span class="boom">🪃 Aus deinem Fehler-Heft</span>`:""}</div>
-    <h2 class="qtext">${esc(q.q)}</h2>
-    <div class="opts" id="opts">${q.opts.map((o,i)=>`<button class="opt" type="button" data-i="${i}"><span class="k">${"ABCD"[i]}</span><span class="t">${esc(o.t)}</span></button>`).join("")}</div>
+    ${q.type==="cloze"?`<h2 class="qtext">✏️ Lückentext: ${esc(q.q)}</h2>
+    <p class="chint">Tippe auf ein Wort, es wandert in die markierte Lücke. Tippe auf eine gefüllte Lücke, um das Wort zurückzulegen. Achtung: Zwei Wörter bleiben übrig!</p>
+    <p class="cloze" id="cloze">${q.segs.map((sg,i)=>esc(sg)+(i<q.gaps.length?`<button class="cgap" type="button" data-g="${i}" aria-label="Lücke ${i+1}"><span class="cn">${i+1}</span><span class="cw"></span></button>`:"")).join("")}</p>
+    <div class="cbank" id="cbank">${q.bank.map((w,i)=>`<button class="cword" type="button" data-w="${i}">${esc(w)}</button>`).join("")}</div>
+    <button class="next" id="checkBtn" type="button" disabled>Prüfen ✓</button>`:`<h2 class="qtext">${esc(q.q)}</h2>
+    <div class="opts" id="opts">${q.opts.map((o,i)=>`<button class="opt" type="button" data-i="${i}"><span class="k">${"ABCD"[i]}</span><span class="t">${esc(o.t)}</span></button>`).join("")}</div>`}
     <div class="jokers" id="jokers">
-      <button class="joker" type="button" data-j="fifty" ${G.jokers.fifty?"":"disabled"}>🪨 Faustkeil 50:50 <b>${G.jokers.fifty}</b></button>
-      <button class="joker" type="button" data-j="poll" ${G.jokers.poll?"":"disabled"}>📊 Klassen-Umfrage <b>${G.jokers.poll}</b></button>
+      <button class="joker" type="button" data-j="fifty" ${G.jokers.fifty?"":"disabled"}>🪨 ${q.type==="cloze"?"Faustkeil: falsche Wörter weg":"Faustkeil 50:50"} <b>${G.jokers.fifty}</b></button>
+      <button class="joker" type="button" data-j="poll" ${G.jokers.poll&&q.type!=="cloze"?"":"disabled"}>📊 Klassen-Umfrage <b>${G.jokers.poll}</b></button>
       <button class="joker" type="button" data-j="skip" ${G.jokers.skip?"":"disabled"}>🛸 Zeitsprung <b>${G.jokers.skip}</b></button>
     </div>
     <div id="fb"></div>
   </article>`;
   $("#quit").addEventListener("click",()=>{if(G.answered)finish();else{G=null;home()}});
   v.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.i)));
+  if(q.type==="cloze")setupCloze();
   v.querySelectorAll(".joker").forEach(b=>b.addEventListener("click",()=>joker(b.dataset.j)));
 }
 function joker(j){
   if(G.answeredNow||!G.jokers[j])return;G.jokers[j]--;
+  if(G.q.type==="cloze"){
+    if(j==="fifty"){G.q.bank.forEach((w,i)=>{if(!G.q.gaps.includes(w)){const b=document.querySelector(`.cword[data-w="${i}"]`);
+      G.fill.forEach((f,g)=>{if(f===i){G.fill[g]=null}});b.disabled=true;b.classList.add("gone")}});drawCloze()}
+    if(j==="poll"){G.jokers[j]++;return}
+  }
   const btns=[...document.querySelectorAll(".opt")];
-  if(j==="fifty"){const wrong=shuffle(G.q.opts.map((o,i)=>i).filter(i=>!G.q.opts[i].ok&&!btns[i].disabled)).slice(0,2);
+  if(j==="fifty"&&G.q.type!=="cloze"){const wrong=shuffle(G.q.opts.map((o,i)=>i).filter(i=>!G.q.opts[i].ok&&!btns[i].disabled)).slice(0,2);
     wrong.forEach(i=>{btns[i].disabled=true;btns[i].classList.add("gone")})}
   if(j==="poll"){const c=G.q.opts.findIndex(o=>o.ok);let left=100;const p=G.q.opts.map(()=>0);p[c]=45+rnd(30);left-=p[c];
     const others=G.q.opts.map((o,i)=>i).filter(i=>i!==c);others.forEach((i,k)=>{const v=k===others.length-1?left:rnd(left+1);p[i]=v;left-=v});
@@ -478,22 +532,56 @@ function joker(j){
   if(j==="skip"){G.n--;G.used.add(G.q.key);floaty("🛸 Zeitsprung!",$("#jokers"));setTimeout(next,450);return}
   document.querySelectorAll(".joker").forEach(b=>{const k=b.dataset.j;b.querySelector("b").textContent=G.jokers[k];b.disabled=!G.jokers[k]});
 }
+function setupCloze(){
+  G.fill=G.q.gaps.map(()=>null);G.sel=0;
+  document.querySelectorAll(".cword").forEach(b=>b.addEventListener("click",()=>{if(G.answeredNow)return;const w=+b.dataset.w;
+    let g=G.fill[G.sel]==null?G.sel:G.fill.findIndex(f=>f==null);if(g<0)return;G.fill[g]=w;
+    const nx=G.fill.findIndex(f=>f==null);G.sel=nx<0?g:nx;drawCloze()}));
+  document.querySelectorAll(".cgap").forEach(b=>b.addEventListener("click",()=>{if(G.answeredNow)return;const g=+b.dataset.g;G.fill[g]=null;G.sel=g;drawCloze()}));
+  $("#checkBtn").addEventListener("click",checkCloze);drawCloze();
+}
+function drawCloze(){const q=G.q;
+  document.querySelectorAll(".cgap").forEach(b=>{const g=+b.dataset.g;const f=G.fill[g];b.querySelector(".cw").textContent=f==null?"":q.bank[f];
+    b.classList.toggle("filled",f!=null);b.classList.toggle("sel",!G.answeredNow&&g===G.sel)});
+  document.querySelectorAll(".cword").forEach(b=>{if(b.classList.contains("gone"))return;b.disabled=G.answeredNow||G.fill.includes(+b.dataset.w)});
+  const cb=$("#checkBtn");if(cb)cb.disabled=G.answeredNow||G.fill.some(f=>f==null)}
+function checkCloze(){
+  if(G.answeredNow||G.fill.some(f=>f==null))return;G.answeredNow=true;G.answered++;
+  const q=G.q;let good=0;const lines=[];drawCloze();
+  q.gaps.forEach((w,g)=>{const mine=q.bank[G.fill[g]];const b=document.querySelector(`.cgap[data-g="${g}"]`);
+    if(mine===w){good++;b.classList.add("right")}else{b.classList.add("wrong");b.querySelector(".cw").innerHTML=`<s>${esc(mine)}</s> ${esc(w)}`;
+      lines.push(`Lücke ${g+1}: Richtig ist <b>${esc(w)}</b>, nicht „${esc(mine)}“${q.dis.includes(mine)?" – dieses Wort passt hier gar nicht":` – „${esc(mine)}“ gehört in eine andere Lücke`}.`)}});
+  document.querySelectorAll(".cgap").forEach(b=>b.disabled=true);document.querySelectorAll(".cword").forEach(b=>b.disabled=true);$("#checkBtn").hidden=true;
+  const ok=good===q.gaps.length;
+  settle(ok,q,$("#cloze"),{
+    okHtml:`<div class="fbline"><b>Alle ${q.gaps.length} Lücken richtig!</b> ✏️ Lücken-Profi +5</div>`,
+    badHtml:`<div class="fbline">✅ <b>${good} von ${q.gaps.length} Lücken</b> richtig.</div>${lines.map(l=>`<div class="fbline">❌ ${l}</div>`).join("")}`,
+    extraOk:5,partial:good*3,
+    wrong:{q:"Lückentext: "+q.q,right:q.gaps.join(", "),mine:q.gaps.map((w,g)=>q.bank[G.fill[g]]).join(", "),why:"",exp:q.exp}});
+}
 function answer(i){
   if(G.answeredNow)return;G.answeredNow=true;G.answered++;
   const q=G.q,o=q.opts[i],ci=q.opts.findIndex(x=>x.ok);const btns=[...document.querySelectorAll(".opt")];
-  btns.forEach(b=>b.disabled=true);btns[ci].classList.add("right");
+  btns.forEach(b=>b.disabled=true);btns[ci].classList.add("right");if(!o.ok)btns[i].classList.add("wrong");
+  settle(o.ok,q,btns[ci],{okHtml:"",
+    badHtml:`<div class="fbline">✅ <b>Richtig ist:</b> ${esc(q.opts[ci].t)}</div><div class="fbline">💡 ${esc(q.exp)}</div>
+      <div class="fbline">❌ <b>Deine Antwort:</b> ${esc(o.t)}${o.why?` – ${esc(o.why)}`:""}</div>`,
+    wrong:{q:q.q,right:q.opts[ci].t,mine:o.t,why:o.why,exp:q.exp}});
+}
+function settle(ok,q,anchor,o){
   let html="";
-  if(o.ok){
+  if(ok){
     G.streak++;G.correct++;G.bestStreak=Math.max(G.bestStreak,G.streak);
     let pts=10*mult();const bonus=[];
     if(mult()>1)bonus.push(`🔥 ×${mult()}`);
     if(G.gold){pts*=2;G.gold--;bonus.push("🪙 ×2")}
+    if(o.extraOk){pts+=o.extraOk;bonus.push("✏️ +5 Lücken-Profi")}
     if(q.dueAt!==undefined||q.fromMist){pts+=15;bonus.push("🪃 +15 Comeback")}
-    if(G.mode==="blitz"&&Date.now()-G.qStart<6000){pts+=5;bonus.push("⚡ +5 Blitz")}
+    if(G.mode==="blitz"&&Date.now()-G.qStart<(q.type==="cloze"?25000:6000)){pts+=5;bonus.push("⚡ +5 Blitz")}
     if(q.fromMist||q.dueAt!==undefined)save.mistakes=save.mistakes.filter(m=>m.key!==q.key);
-    G.score+=pts;SND.ok();confetti(G.streak>=5?140:70);floaty("+"+pts,btns[ci]);
+    G.score+=pts;SND.ok();confetti(G.streak>=5?140:70);floaty("+"+pts,anchor);
     html=`<div class="feedback ok" role="status"><div class="fbhead"><span class="big">${G.streak>=8?"🦣":G.streak>=5?"🔥":"🎉"}</span><span>${pick(PRAISE)}</span><span class="fbpts">+${pts}</span></div>
-      ${bonus.length?`<div class="fbline"><b>Bonus:</b> ${bonus.join(" · ")}</div>`:""}
+      ${o.okHtml}${bonus.length?`<div class="fbline"><b>Bonus:</b> ${bonus.join(" · ")}</div>`:""}
       <div class="fbline">💡 ${esc(q.exp)}</div>`;
     if(G.streak===3)html+=`<div class="fbline"><b>Feuer-Serie gestartet!</b> Ab jetzt zählen deine Punkte doppelt.</div>`;
     if(G.streak===8)html+=`<div class="fbline"><b>🦣 MAMMUT-MODUS!</b> Vierfache Punkte!</div>`;
@@ -501,16 +589,16 @@ function answer(i){
     if(G.streak===10&&addSticker(10))html+=`<div class="fbline"><b>Neuer Sticker:</b> 👑 Kurfürstenkrone für 10 richtige in Folge!</div>`;
     if(G.correct===1&&addSticker(0))html+=`<div class="fbline"><b>Neuer Sticker:</b> 🦣 Mammut Max begleitet dich jetzt!</div>`;
   }else{
-    const lost=G.streak;G.streak=0;btns[i].classList.add("wrong");SND.bad();
-    G.wrongList.push({q:q.q,right:q.opts[ci].t,mine:o.t,why:o.why,exp:q.exp});
+    const lost=G.streak;G.streak=0;SND.bad();
+    if(o.partial){G.score+=o.partial;floaty("+"+o.partial,anchor)}
+    G.wrongList.push(o.wrong);
     if(!save.mistakes.some(m=>m.key===q.key)){const {dueAt,fromMist,...clean}=q;save.mistakes.push(clean);if(save.mistakes.length>40)save.mistakes.shift()}
-    if(G.mode==="runde"&&q.dueAt===undefined){const {dueAt,...c}=q;G.queue.push({...c,opts:shuffle(c.opts),dueAt:G.n+2})}
-    html=`<div class="feedback bad" role="status"><div class="fbhead"><span class="big">🙈</span><span>${pick(COMFORT)}</span></div>
-      <div class="fbline">✅ <b>Richtig ist:</b> ${esc(q.opts[ci].t)}</div>
-      <div class="fbline">💡 ${esc(q.exp)}</div>
-      <div class="fbline">❌ <b>Deine Antwort:</b> ${esc(o.t)}${o.why?` – ${esc(o.why)}`:""}</div>
+    if(G.mode==="runde"&&q.dueAt===undefined){const {dueAt,...c}=q;const back={...c,dueAt:G.n+2};
+      if(c.opts)back.opts=shuffle(c.opts);if(c.bank)back.bank=shuffle(c.bank);G.queue.push(back)}
+    html=`<div class="feedback bad" role="status"><div class="fbhead"><span class="big">🙈</span><span>${pick(COMFORT)}</span>${o.partial?`<span class="fbpts">+${o.partial}</span>`:""}</div>
+      ${o.badHtml}${q.type==="cloze"?`<div class="fbline">💡 ${esc(q.exp)}</div>`:""}
       ${lost>=3?`<div class="fbline">Deine Feuer-Serie von ${lost} ist erloschen. Starte gleich eine neue!</div>`:""}
-      ${G.mode==="runde"&&q.dueAt===undefined?`<div class="fbline">🪃 Diese Frage kommt gleich als Bumerang zurück.</div>`:""}`;
+      ${G.mode==="runde"&&q.dueAt===undefined?`<div class="fbline">🪃 Diese Aufgabe kommt gleich als Bumerang zurück.</div>`:""}`;
   }
   persist();
   html+=`<button class="next" id="nextBtn" type="button">Weiter ➜</button></div>`;
@@ -518,7 +606,7 @@ function answer(i){
   document.querySelector(".pill.fire").textContent=`🔥 ${G.streak}${mult()>1?` · ×${mult()}`:""}`;
   document.querySelectorAll(".joker").forEach(b=>b.disabled=true);
   const nb=$("#nextBtn");nb.focus({preventScroll:true});$("#fb").scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"});
-  nb.addEventListener("click",()=>{if(o.ok&&G.correct%5===0)chest(next);else next()});
+  nb.addEventListener("click",()=>{if(ok&&G.correct%5===0)chest(next);else next()});
 }
 function addSticker(idx){if(save.stickers.includes(idx))return false;save.stickers.push(idx);G&&G.newSticker.push(idx);persist();renderRank();return true}
 
@@ -595,7 +683,7 @@ $("#soundBtn").addEventListener("click",()=>{save.sound=!save.sound;persist();re
 document.addEventListener("keydown",e=>{
   if(document.querySelector(".modal")||!G||!G.q)return;if(e.target.tagName==="INPUT")return;
   const k=e.key.toUpperCase();const idx="ABCD".indexOf(k)>=0?"ABCD".indexOf(k):"1234".indexOf(k);
-  if(!G.answeredNow&&idx>=0){const b=document.querySelectorAll(".opt")[idx];if(b&&!b.disabled)answer(idx)}
+  if(!G.answeredNow&&idx>=0&&G.q.type!=="cloze"){const b=document.querySelectorAll(".opt")[idx];if(b&&!b.disabled)answer(idx)}
 });
 renderRank();home();
 </script>
