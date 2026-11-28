@@ -1,0 +1,551 @@
+<title>Zeitmaschine Neckarau</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Andika:wght@400;700&display=swap">
+<style>
+/* Layout: eine Spielkarte in der Mitte, darüber der Zeitstrahl als Fortschritts-Leiste; ein bewusst helles, buntes Einzel-Theme für Kinder */
+:root{
+  --paper:#fff6e6; --card:#ffffff; --ink:#2b2140; --soft:#6c6280; --line:#eadfcb;
+  --ur:#c9772f; --alt:#e7ae1f; --mit:#d8435c; --neu:#16a394;
+  --accent:#ff6f1f; --ok:#2fb344; --okbg:#e6f8e8; --bad:#e8383d; --badbg:#ffe9e9; --gold:#ffc61a; --sky:#4aa8f0;
+  --display:"Fredoka","Trebuchet MS","Arial Rounded MT Bold",sans-serif;
+  --body:"Andika","Verdana","DejaVu Sans",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;
+  background-image:radial-gradient(circle at 12% 8%,#ffe3b8 0 90px,transparent 91px),radial-gradient(circle at 92% 30%,#d9f1ff 0 120px,transparent 121px),radial-gradient(circle at 6% 85%,#ffdbe2 0 100px,transparent 101px);
+  background-attachment:fixed}
+.wrap{max-width:860px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,.disp{font-family:var(--display);font-weight:700;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+
+/* Kopf */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.logo{display:flex;align-items:center;gap:10px;flex:1 1 280px;min-width:0}
+.logo .gear{font-size:40px;animation:spin 12s linear infinite}
+.logo h1{font-size:clamp(24px,5vw,34px);line-height:1.05}
+.logo small{display:block;font-family:var(--body);font-weight:400;color:var(--soft);font-size:14px}
+.iconbtn{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-family:var(--display);font-size:15px;display:inline-flex;gap:6px;align-items:center;box-shadow:0 3px 0 var(--line)}
+.iconbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+
+/* Zeitstrahl-Rang */
+.rank{background:var(--card);border-radius:20px;padding:12px 16px 14px;border:2px solid var(--line);margin-bottom:16px}
+.rank .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rank .rn{font-family:var(--display);font-size:19px}
+.rank .xp{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.track{position:relative;height:18px;border-radius:9px;margin:22px 0 4px;display:flex;overflow:visible}
+.track span{flex:1;height:100%}
+.track span:nth-child(1){background:var(--ur);border-radius:9px 0 0 9px}.track span:nth-child(2){background:var(--alt)}.track span:nth-child(3){background:var(--mit)}.track span:nth-child(4){background:var(--neu);border-radius:0 9px 9px 0}
+.track .shade{position:absolute;top:0;right:0;height:100%;background:rgba(255,255,255,.72);border-radius:0 9px 9px 0;transition:width .8s}
+.track .tm{position:absolute;top:-24px;font-size:26px;transform:translateX(-50%);transition:left .8s;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+.eplabels{display:flex;font-size:12px;color:var(--soft);font-family:var(--display)}
+.eplabels span{flex:1;text-align:center}
+
+/* Start */
+.hello{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 14px;font-family:var(--display);font-size:18px}
+.hello input{font:inherit;border:2px solid var(--line);border-radius:12px;padding:6px 10px;width:12ch;background:var(--card);color:var(--ink)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.mode{border:none;border-radius:22px;padding:16px;text-align:left;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .15s;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mode:hover{transform:translateY(-3px) rotate(-.6deg)}
+.mode:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.mode .e{font-size:38px;line-height:1}
+.mode b{font-family:var(--display);font-size:21px}
+.mode span{font-size:14px;opacity:.95}
+.m1{background:var(--accent)}.m2{background:var(--sky)}.m3{background:var(--mit)}
+.box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:14px}
+.box h3{font-size:18px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-family:var(--display);font-size:15px}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.rule{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;min-width:0}
+.rule .ri{font-size:26px;line-height:1;flex:none}
+.rule b{font-family:var(--display);font-weight:600;display:block;font-size:15.5px}
+.best{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--display);font-size:15px;color:var(--soft)}
+
+/* Quiz */
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:5px 12px;font-family:var(--display);font-size:16px;display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.pill.fire{border-color:var(--accent)}
+.pill.gold{background:#fff4c2;border-color:var(--gold)}
+.pill.time{border-color:var(--sky)}
+.pill.time.low{background:var(--badbg);border-color:var(--bad);animation:pulse .6s infinite alternate}
+.spacer{flex:1}
+.progress{height:12px;background:#f1e6d3;border-radius:6px;overflow:hidden;margin-bottom:12px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--ur),var(--alt),var(--mit),var(--neu));transition:width .4s}
+.qcard{background:var(--card);border-radius:26px;padding:18px 18px 16px;border:3px solid var(--ink);box-shadow:6px 7px 0 var(--ink);position:relative}
+.qmeta{display:flex;gap:8px;align-items:center;font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-bottom:6px;flex-wrap:wrap}
+.qmeta .tag{background:var(--paper);border-radius:8px;padding:2px 8px}
+.qmeta .boom{background:#efe4ff;color:#6a3fc1;border-radius:8px;padding:2px 8px}
+.qtext{font-family:var(--display);font-weight:600;font-size:clamp(20px,4.2vw,26px);line-height:1.25;margin:2px 0 14px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:10px 12px;font-size:17px;transition:transform .12s,border-color .12s,background .12s;min-width:0}
+.opt:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px)}
+.opt .k{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:18px}
+.opt:nth-child(1) .k{background:var(--ur)}.opt:nth-child(2) .k{background:var(--alt)}.opt:nth-child(3) .k{background:var(--mit)}.opt:nth-child(4) .k{background:var(--neu)}
+.opt .pct{margin-left:auto;font-family:var(--display);font-size:14px;color:var(--soft);flex:none}
+.opt.gone{opacity:.25;text-decoration:line-through}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.right .k{background:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad);animation:shake .4s}
+.opt.wrong .k{background:var(--bad)}
+.opt:disabled{cursor:default}
+.opt span.t{min-width:0}
+.jokers{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.joker{background:var(--card);border:2px dashed var(--soft);border-radius:14px;padding:6px 10px;font-family:var(--display);font-size:14.5px;display:inline-flex;gap:6px;align-items:center}
+.joker b{background:var(--ink);color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:13px;padding:0 6px}
+.joker:disabled{opacity:.4;cursor:not-allowed}
+.feedback{margin-top:16px;border-radius:20px;padding:14px 16px;border:3px solid;animation:pop .3s}
+.feedback.ok{background:var(--okbg);border-color:var(--ok)}
+.feedback.bad{background:var(--badbg);border-color:var(--bad)}
+.fbhead{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:22px;margin-bottom:6px}
+.fbhead .big{font-size:36px}
+.fbpts{margin-left:auto;font-family:var(--display);font-size:18px;color:var(--ok);white-space:nowrap}
+.fbline{margin:6px 0;font-size:16px}
+.fbline b{font-family:var(--display);font-weight:600}
+.next{margin-top:10px;background:var(--ink);color:#fff;border:none;border-radius:14px;padding:10px 20px;font-family:var(--display);font-size:18px;box-shadow:0 4px 0 #000}
+.next:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.floaty{position:fixed;pointer-events:none;font-family:var(--display);font-size:28px;color:var(--accent);animation:floatup 1.1s forwards;z-index:30;text-shadow:0 2px 0 #fff}
+
+/* Modals */
+.modal{position:fixed;inset:0;background:rgba(43,33,64,.55);display:grid;place-items:center;z-index:40;padding:16px}
+.mbox{background:var(--card);border-radius:26px;padding:20px;max-width:560px;width:100%;max-height:90vh;overflow:auto;border:3px solid var(--ink);box-shadow:6px 7px 0 var(--ink);animation:pop .3s;text-align:center}
+.mbox h2{font-size:26px;margin-bottom:6px}
+.chests{display:flex;justify-content:center;gap:14px;margin:16px 0;flex-wrap:wrap}
+.chest{font-size:64px;background:none;border:none;transition:transform .2s;animation:wobble 1.6s infinite}
+.chest:nth-child(2){animation-delay:.3s}.chest:nth-child(3){animation-delay:.6s}
+.chest:hover{transform:scale(1.15) rotate(-6deg)}
+.reward{font-family:var(--display);font-size:22px;margin:10px 0}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:14px 0}
+.stk{border:2px dashed var(--line);border-radius:16px;padding:10px 6px;font-size:13px;font-family:var(--display);color:var(--soft);min-width:0}
+.stk .se{font-size:40px;display:block;filter:grayscale(1) opacity(.25)}
+.stk.have{border-style:solid;border-color:var(--gold);background:#fff9dd;color:var(--ink)}
+.stk.have .se{filter:none}
+.stk.new{animation:pop .5s 2}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.endstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.endstats div{background:var(--paper);border-radius:14px;padding:8px;font-family:var(--display);font-size:13px;color:var(--soft)}
+.endstats b{display:block;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+.review{text-align:left;margin-top:10px}
+.review details{background:var(--badbg);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:14.5px}
+.review summary{font-family:var(--display);font-weight:600;cursor:pointer}
+.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.btn{border:none;border-radius:14px;padding:10px 16px;font-family:var(--display);font-size:17px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.b1{background:var(--accent)}.b2{background:var(--mit)}.b3{background:var(--ink)}
+.rankup{font-family:var(--display);font-size:20px;background:#fff4c2;border:2px solid var(--gold);border-radius:14px;padding:8px;margin:8px 0}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes floatup{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-70px)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}10%{transform:rotate(-8deg)}20%{transform:rotate(8deg)}30%{transform:rotate(0)}}
+@keyframes pulse{to{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:520px){.qcard{padding:14px 12px;box-shadow:4px 5px 0 var(--ink)}.opt{font-size:16px;padding:9px 10px}.endstats{grid-template-columns:repeat(3,1fr)}}
+</style>
+
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><span class="gear" aria-hidden="true">⚙️</span><div><h1>Zeitmaschine Neckarau</h1><small>Das Geschichts-Quiz der Klasse 4e</small></div></div>
+    <button class="iconbtn" id="albumBtn" type="button">📒 Album <span id="albumCount">0/14</span></button>
+    <button class="iconbtn" id="soundBtn" type="button" aria-pressed="true">🔊 Ton</button>
+  </header>
+
+  <section class="rank" aria-label="Dein Rang auf dem Zeitstrahl">
+    <div class="row"><span class="rn" id="rankName">Steinzeit-Sammlerin</span><span class="xp" id="rankXp">0 Zeitpunkte</span></div>
+    <div class="track"><span></span><span></span><span></span><span></span><div class="shade" id="shade"></div><div class="tm" id="tm" aria-hidden="true">🛸</div></div>
+    <div class="eplabels"><span>Urgeschichte</span><span>Altertum</span><span>Mittelalter</span><span>Neuzeit</span></div>
+  </section>
+
+  <main id="view"></main>
+</div>
+<div id="modalRoot"></div>
+
+<script>
+"use strict";
+/* ---------- Daten ---------- */
+const HAND = [{"t": "epochen", "q": "Welche Epoche dauert bis heute am kürzesten? Rechne mit der Zeitleiste!", "o": ["die Urgeschichte", "das Altertum", "das Mittelalter", "die Neuzeit"], "c": 3, "x": "Die Neuzeit begann um 1500 und dauert erst etwa 525 Jahre. Das Mittelalter dauerte etwa 1000 Jahre, das Altertum etwa 3500 Jahre."}, {"t": "epochen", "q": "Wie lange dauerte das Altertum ungefähr?", "o": ["etwa 500 Jahre", "etwa 1000 Jahre", "etwa 2500 Jahre", "etwa 3500 Jahre"], "c": 3, "x": "Von 3000 v. Chr. bis zum Jahr 0 sind es 3000 Jahre, dann noch 500 Jahre bis 500 n. Chr. Zusammen also etwa 3500 Jahre."}, {"t": "epochen", "q": "Warum begann das Altertum nicht überall auf der Welt zur gleichen Zeit?", "o": ["Weil die Schrift im Orient viel früher erfunden wurde als bei uns.", "Weil sich die Könige nicht auf ein Datum einigen konnten.", "Weil die Römer die Schrift in Ägypten verboten hatten.", "Weil es in manchen Ländern noch keine Steine gab."], "c": 0, "x": "Eine Epoche beginnt nicht an einem bestimmten Tag. In Ägypten und im Orient gab es die Schrift schon tausende Jahre früher als bei uns."}, {"t": "epochen", "q": "Ein Archäologe findet einen Faustkeil und Tierknochen, aber nirgends Schrift. Aus welcher Epoche stammt der Fund am wahrscheinlichsten?", "o": ["aus dem Altertum", "aus dem Mittelalter", "aus der Urgeschichte", "aus der Neuzeit"], "c": 2, "x": "Ein Faustkeil ist ein Steinwerkzeug. Und wo es keine Schrift gibt, sind wir in der Urgeschichte."}, {"t": "epochen", "q": "Welches Ereignis passt NICHT zum Übergang vom Mittelalter zur Neuzeit?", "o": ["Christoph Kolumbus erreicht Amerika.", "Johannes Gutenberg erfindet den Buchdruck.", "Das Römische Reich zerfällt.", "Das alles geschieht ungefähr um das Jahr 1500."], "c": 2, "x": "Der Zerfall des Römischen Reiches (um 500 n. Chr.) beendete das Altertum, nicht das Mittelalter."}, {"t": "steinzeit", "q": "Woher wissen wir heute, dass in der Steinzeit schon Menschen bei Mannheim lebten, obwohl sie nichts aufgeschrieben haben?", "o": ["aus alten Büchern der Steinzeitmenschen", "Archäologen haben Werkzeuge und Scherben von Tongefäßen gefunden.", "aus Briefen, die die Römer geschrieben haben", "Christoph Kolumbus hat davon berichtet."], "c": 1, "x": "Aus der Urgeschichte gibt es keine Texte. Funde im Boden sind deshalb die wichtigsten Quellen."}, {"t": "steinzeit", "q": "Die Menschen benutzten auch Holz und Knochen. Warum heißt die Zeit trotzdem „Steinzeit“?", "o": ["Stein war das wichtigste harte Material, und Steinwerkzeuge findet man bis heute. Holz ist meist verrottet.", "Weil die Menschen in Häusern aus Stein wohnten.", "Weil die Menschen Steine als Geld benutzten.", "Weil Metall schon bekannt, aber zu teuer war."], "c": 0, "x": "Aus Stein machte man Faustkeile, Messer und Speerspitzen. Weil Stein nicht verrottet, sind diese Werkzeuge bis heute erhalten."}, {"t": "steinzeit", "q": "Beim Schlagfeuer fallen die Funken auf Zunder. Was ist Zunder?", "o": ["ein Stein, der beim Schlagen Funken sprüht", "leicht brennbares, trockenes Material wie Baumpilz, Moos oder trockenes Gras", "ein Holzstab zum Feuerbohren", "ein Gefäß aus Ton, in dem man Glut trägt"], "c": 1, "x": "Der Stein, der Funken sprüht, ist der Feuerstein bzw. Pyrit. Der Zunder fängt den Funken auf und beginnt zu glimmen."}, {"t": "steinzeit", "q": "In der Jungsteinzeit veränderte sich das Leben stark. Was war neu?", "o": ["Die Menschen wurden sesshaft, bauten Getreide an und stellten Tongefäße her.", "Die Menschen bauten die ersten Burgen aus Stein.", "Die Menschen schrieben ihre Geschichten in Büchern auf.", "Die Menschen zogen noch häufiger als vorher umher."], "c": 0, "x": "Wer Getreide anbaut, muss bis zur Ernte bleiben. So entstanden feste Siedlungen, auch bei Neckarau um 4000 v. Chr."}, {"t": "steinzeit", "q": "Warum siedelten Menschen schon in der Steinzeit in der Gegend von Neckarau?", "o": ["Weil die Römer dort schon Straßen gebaut hatten.", "Weil sie dort im Schutz einer Burg wohnen konnten.", "Weil Rhein und Neckar Wasser und Fisch lieferten und der Boden fruchtbar war.", "Weil der Kurfürst ihnen dort Land schenkte."], "c": 2, "x": "Römer, Burgen und Kurfürsten kamen erst viel später. In der Steinzeit zählte die Natur: Wasser, Fisch und guter Boden."}, {"t": "altertum", "q": "Welche Gruppe nennt NUR Kulturen des Altertums?", "o": ["Ägypter, Griechen, Römer", "Ägypter, Ritter, Römer", "Griechen, Römer, Wikinger", "Steinzeitjäger, Ägypter, Griechen"], "c": 0, "x": "Ritter und Wikinger gehören ins Mittelalter, die Steinzeitjäger in die Urgeschichte."}, {"t": "altertum", "q": "Welche Aussage über die Römer in unserer Gegend ist FALSCH?", "o": ["Sie bauten Kastelle, um ihre Grenze zu schützen.", "Sie brachten Münzen, Badehäuser und eine Schrift mit.", "Rhein und Neckar waren für sie wichtige Verkehrswege.", "Sie gründeten im Jahr 1607 die Stadt Mannheim."], "c": 3, "x": "Die Römer waren vor etwa 2000 Jahren hier und zogen nach einigen Jahrhunderten wieder ab. Mannheim wurde 1607 Stadt."}, {"t": "altertum", "q": "Aus welcher Zeit stammen die römischen Funde aus Neckarau?", "o": ["um 4000 v. Chr.", "aus dem Jahr 871", "aus dem 15. Jahrhundert", "aus dem 2. Jahrhundert n. Chr."], "c": 3, "x": "Das 2. Jahrhundert n. Chr. sind die Jahre 101 bis 200, also mitten in der Römerzeit."}, {"t": "mittelalter", "q": "„Neckarau wurde 871 erstmals urkundlich erwähnt.“ Was bedeutet das genau?", "o": ["Neckarau wurde im Jahr 871 gegründet.", "Im Jahr 871 wurde Neckarau zum ersten Mal in einem Schriftstück genannt. Das Dorf kann also schon älter sein.", "Im Jahr 871 wurde Neckarau zerstört und neu gebaut.", "Im Jahr 871 kam Neckarau zu Mannheim."], "c": 1, "x": "Eine Urkunde ist ein wichtiges Schriftstück. Dass Neckarau darin genannt wird, heißt nur: Spätestens 871 gab es das Dorf."}, {"t": "mittelalter", "q": "Wem gehörte das Dorf Neckarau im Mittelalter?", "o": ["zuerst dem Bistum Speyer, später dem Erzbischof von Mainz", "zuerst dem römischen Kaiser, später der Stadt Heidelberg", "zuerst der Stadt Mannheim, später dem König von Frankreich", "zuerst dem Bistum Worms, später als Lehen der Pfalzgrafschaft bei Rhein"], "c": 3, "x": "Ein Lehen ist Land, das ein Herr jemandem überlässt. Dafür schuldet der Lehnsmann ihm Treue und Dienste."}, {"t": "mittelalter", "q": "Welche Zuordnung der Stände und ihrer Aufgaben stimmt?", "o": ["Geistliche: kämpfen · Adel: beten · Bauern: arbeiten", "Geistliche: arbeiten · Adel: beten · Bauern: kämpfen", "Geistliche: beten · Adel: schützen und kämpfen · Bauern: arbeiten", "Geistliche: schützen · Adel: arbeiten · Bauern: beten"], "c": 2, "x": "Man sagte im Mittelalter: Die einen beten, die anderen kämpfen, die dritten arbeiten."}, {"t": "mittelalter", "q": "Welcher Satz beschreibt die Ständegesellschaft richtig?", "o": ["Jedes Kind durfte sich seinen Stand selbst aussuchen.", "Man wurde in seinen Stand hineingeboren und blieb meistens sein Leben lang darin.", "Die Bauern hatten die meisten Rechte, weil sie am meisten arbeiteten.", "Alle Stände mussten gleich viele Abgaben zahlen."], "c": 1, "x": "Ein Bauernkind wurde fast immer wieder Bauer. Gerade die Bauern mussten Abgaben an ihren Herrn zahlen."}, {"t": "mittelalter", "q": "In welchem Teil der Burg wohnte die Familie des Burgherrn?", "o": ["im Bergfried", "im Palas", "auf dem Wehrgang", "im Burggraben"], "c": 1, "x": "Der Palas war das Wohnhaus mit dem großen Saal. In den Bergfried flüchtete man nur bei großer Gefahr, auf dem Wehrgang standen die Verteidiger."}, {"t": "mannheim", "q": "Welcher Grund erklärt NICHT, warum Neckarau und Mannheim oft wieder aufgebaut werden mussten?", "o": ["die Zerstörungen im Dreißigjährigen Krieg", "die Kriege im 18. Jahrhundert, in denen Neckarau sogar Hauptquartier war", "ein großer Vulkanausbruch am Rhein", "die Kämpfe zwischen wechselnden Herrschern"], "c": 2, "x": "Am Rhein gab es keinen Vulkanausbruch. Es waren vor allem Kriege, die die Orte immer wieder zerstörten."}, {"t": "mannheim", "q": "Welche Reihenfolge ist richtig?", "o": ["Neckarau wird erwähnt → Mannheim wird Stadt → Carl Benz fährt Auto → Neckarau kommt zu Mannheim", "Mannheim wird Stadt → Neckarau wird erwähnt → Neckarau kommt zu Mannheim → Carl Benz fährt Auto", "Neckarau wird erwähnt → Carl Benz fährt Auto → Mannheim wird Stadt → Neckarau kommt zu Mannheim", "Mannheim wird Stadt → Carl Benz fährt Auto → Neckarau wird erwähnt → Neckarau kommt zu Mannheim"], "c": 0, "x": "871 Erwähnung Neckaraus, 1607 Stadtrecht für Mannheim, 1886 das Auto von Carl Benz, 1899 Eingemeindung Neckaraus."}];
+const EPOCHS=[
+ {n:"Urgeschichte",in:"in die Urgeschichte",span:"bis etwa 3000 v. Chr."},
+ {n:"Altertum",in:"ins Altertum",span:"etwa 3000 v. Chr. bis 500 n. Chr."},
+ {n:"Mittelalter",in:"ins Mittelalter",span:"etwa 500 bis 1500 n. Chr."},
+ {n:"Neuzeit",in:"in die Neuzeit",span:"seit etwa 1500 n. Chr."}];
+const TOPICS={epochen:["Epochen","⏳"],steinzeit:["Steinzeit","🪨"],altertum:["Römer & Altertum","🏛️"],mittelalter:["Mittelalter & Burg","🏰"],mannheim:["Neckarau & Mannheim","🏙️"]};
+// [Text, Epoche, Thema, Zusatz]
+const EPITEMS=[
+ ["Ein Faustkeil aus Stein",0,"steinzeit","Steinwerkzeuge gab es lange bevor die Schrift erfunden wurde."],
+ ["Menschen jagen Mammuts mit Speeren",0,"steinzeit","Mammuts lebten in der Eiszeit, also in der Urgeschichte."],
+ ["Jäger und Sammler wohnen in Zelten und Höhlen",0,"steinzeit","Sie folgten den Tieren und zogen oft weiter."],
+ ["Die ersten Bauern bei Neckarau stellen Tongefäße her",0,"steinzeit","Das war in der Jungsteinzeit, um 4000 v. Chr."],
+ ["Feuer machen mit Feuerstein und Pyrit",0,"steinzeit","Die Funken fielen auf trockenen Zunder."],
+ ["Die Ägypter bauen Pyramiden",1,"altertum","Die Ägypter kannten die Schrift schon sehr früh."],
+ ["Ein römisches Kastell am Rhein",1,"altertum","Kastelle schützten die Grenze des Römischen Reiches."],
+ ["Römer bringen Münzen und Badehäuser mit",1,"altertum","Die Römer waren vor etwa 2000 Jahren in unserer Gegend."],
+ ["Die alten Griechen bauen Tempel",1,"altertum","Griechen, Ägypter und Römer sind Kulturen des Altertums."],
+ ["Römische Funde in Neckarau aus dem 2. Jahrhundert",1,"altertum","Das 2. Jahrhundert n. Chr. liegt mitten in der Römerzeit."],
+ ["Ritter leben auf Burgen",2,"mittelalter","Ritter gehörten zum Adel."],
+ ["Geistliche beten, der Adel kämpft, die Bauern arbeiten",2,"mittelalter","Das ist die Ständegesellschaft."],
+ ["Neckarau wird zum ersten Mal in einer Urkunde erwähnt",2,"mittelalter","Das war im Jahr 871."],
+ ["Neckarau wird ein Lehen der Pfalzgrafschaft bei Rhein",2,"mittelalter","Vorher gehörte es zeitweise dem Bistum Worms."],
+ ["Die Pest trifft das Dorf Neckarau mit etwa 500 Einwohnern",2,"mittelalter","Im 15. Jahrhundert hatte Neckarau etwa 500 Einwohner."],
+ ["Christoph Kolumbus erreicht Amerika",3,"epochen","Mit diesem Ereignis um 1492 beginnt die Neuzeit."],
+ ["Mannheim bekommt das Stadtrecht",3,"mannheim","Das war 1607 unter Kurfürst Friedrich IV."],
+ ["Der Dreißigjährige Krieg zerstört Mannheim",3,"mannheim","Er dauerte von 1618 bis 1648."],
+ ["Das Mannheimer Barockschloss wird gebaut",3,"mannheim","Im 18. Jahrhundert war Mannheim eine Residenzstadt."],
+ ["Carl Benz fährt das erste Automobil",3,"mannheim","Das war 1886 in Mannheim."],
+ ["Der Wasserturm wird zum Wahrzeichen Mannheims",3,"mannheim","Der Wasserturm wurde im 19. Jahrhundert gebaut."],
+ ["Das berühmte Orchester der Mannheimer Schule spielt am Hof",3,"mannheim","Am Hof des Kurfürsten wurde Musik besonders gefördert."]];
+// Ereignisse mit Jahreszahl: s = Satzrest nach "Im Jahr …", n = kurze Form, exact = genaue Jahreszahl
+const EVENTS=[
+ {y:-4000,lab:"um 4000 v. Chr.",n:"Erste Bauerndörfer bei Neckarau",t:"steinzeit"},
+ {y:-3000,lab:"um 3000 v. Chr.",n:"Die Schrift wird erfunden",t:"epochen"},
+ {y:150,lab:"um 150 n. Chr.",n:"Römer leben in Neckarau",t:"altertum"},
+ {y:500,lab:"um 500 n. Chr.",n:"Das Römische Reich zerfällt",t:"epochen"},
+ {y:871,lab:"871",exact:1,n:"Neckarau wird zum ersten Mal erwähnt",s:"wurde Neckarau zum ersten Mal in einer Urkunde erwähnt",g:"der ersten Erwähnung Neckaraus",t:"mittelalter"},
+ {y:1450,lab:"um 1450",n:"Gutenberg erfindet den Buchdruck",t:"epochen"},
+ {y:1492,lab:"1492",exact:1,n:"Kolumbus erreicht Amerika",s:"erreichte Christoph Kolumbus Amerika",g:"der Ankunft von Kolumbus in Amerika",t:"epochen"},
+ {y:1607,lab:"1607",exact:1,n:"Mannheim bekommt das Stadtrecht",s:"bekam Mannheim das Stadtrecht",g:"der Stadtgründung Mannheims",t:"mannheim"},
+ {y:1618,lab:"1618",exact:1,n:"Der Dreißigjährige Krieg beginnt",s:"begann der Dreißigjährige Krieg",g:"dem Beginn des Dreißigjährigen Krieges",t:"mannheim"},
+ {y:1886,lab:"1886",exact:1,n:"Carl Benz fährt das erste Auto",s:"fuhr in Mannheim das erste Automobil von Carl Benz",g:"der ersten Autofahrt von Carl Benz",t:"mannheim"},
+ {y:1899,lab:"1899",exact:1,n:"Neckarau wird ein Teil von Mannheim",s:"wurde Neckarau ein Teil von Mannheim",g:"der Eingemeindung Neckaraus",t:"mannheim"}];
+// [Begriff, Erklärung, Thema, Gruppe]
+const TERMS=[
+ ["Urkunde","ein wichtiges Schriftstück, das etwas bezeugt","mittelalter","wort"],
+ ["Lehen","Land, das ein Herr jemandem überlässt; dafür schuldet man ihm Treue und Dienste","mittelalter","wort"],
+ ["Kastell","ein kleines römisches Militärlager zum Schutz der Grenze","altertum","wort"],
+ ["Residenzstadt","eine Stadt, in der ein König, Fürst oder Kurfürst wohnt und regiert","mannheim","wort"],
+ ["Kurfürst","ein mächtiger Fürst, der den König mitwählen durfte","mannheim","wort"],
+ ["Archäologe","ein Forscher, der im Boden nach Spuren aus alter Zeit sucht","steinzeit","wort"],
+ ["Zunder","trockenes, leicht brennbares Material, das einen Funken auffängt","steinzeit","stein"],
+ ["Faustkeil","ein Werkzeug aus Stein, das man in der Hand hält","steinzeit","stein"],
+ ["Pyrit","ein Stein, aus dem beim Schlagen mit Feuerstein Funken sprühen","steinzeit","stein"],
+ ["sesshaft","an einem festen Ort wohnen bleiben, statt umherzuziehen","steinzeit","stein"],
+ ["Bergfried","der höchste und stärkste Turm einer Burg","mittelalter","burg"],
+ ["Palas","das Wohnhaus des Burgherrn mit dem großen Saal","mittelalter","burg"],
+ ["Burggraben","ein tiefer Graben, oft mit Wasser, rund um die Burg","mittelalter","burg"],
+ ["Zugbrücke","eine Brücke, die man bei Gefahr hochziehen kann","mittelalter","burg"],
+ ["Zinnen","Mauerzacken, hinter denen sich die Verteidiger verstecken","mittelalter","burg"],
+ ["Wehrgang","der Weg oben auf der Burgmauer für die Verteidiger","mittelalter","burg"],
+ ["Geistliche","der Stand, der betete (Priester, Mönche, Nonnen)","mittelalter","stand"],
+ ["Adel","der Stand, der kämpfte und schützte (Fürsten, Ritter)","mittelalter","stand"],
+ ["Bauern","der Stand, der arbeitete und alle ernährte","mittelalter","stand"],
+ ["Urgeschichte","die Zeit, aus der es keine schriftlichen Überlieferungen gibt","epochen","zeit"],
+ ["Epoche","ein langer Zeitabschnitt der Geschichte","epochen","zeit"],
+ ["Neuzeit","die Epoche, die um 1500 mit der Entdeckung Amerikas begann","epochen","zeit"],
+ ["Altertum","die Epoche, die mit der Erfindung der Schrift begann","epochen","zeit"]];
+const STICKERS=[["🦣","Mammut Max"],["🪨","Faustkeil"],["🔥","Lagerfeuer"],["🏺","Tonkrug"],["🐫","Kamel aus Ägypten"],["🏛️","Griechischer Tempel"],["🪙","Römermünze"],["📜","Urkunde von 871"],["🛡️","Ritterschild"],["🏰","Burg"],["👑","Kurfürstenkrone"],["🎻","Mannheimer Schule"],["🚗","Benz-Auto"],["🗼","Wasserturm"]];
+const RANKS=[[0,"Steinzeit-Sammlerin"],[250,"Feuermacherin"],[600,"Pyramiden-Baumeisterin"],[1000,"Römische Kundschafterin"],[1500,"Ritterin von Neckarau"],[2200,"Kurfürstin von Mannheim"],[3000,"Zeitreise-Profi"],[4200,"Meisterin aller Epochen"]];
+const PRAISE=["Mammut-stark!","Da staunt sogar Kurfürst Friedrich!","Volltreffer wie ein Faustkeil!","Ritterlich gut!","Super, Zeitreisende!","Das hätte kein Römer besser gewusst!","Funken-sprühend klug!","Richtig! Ab in die Chronik damit!"];
+const COMFORT=["Knapp daneben! Auch Kolumbus hat sich mal verirrt.","Macht nichts, aus Fehlern lernen sogar Ritter.","Huch! Die Zeitmaschine hat geruckelt.","Fast! Lies dir die Erklärung gut durch.","Nicht schlimm, die Frage kommt als Bumerang zurück!"];
+const NOW=new Date().getFullYear();
+
+/* ---------- Hilfen ---------- */
+const $=s=>document.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtY=y=>y<0?`${-y} v. Chr.`:String(y);
+
+/* ---------- Speicher (nur dieser Browser) ---------- */
+const KEY="zeitmaschine-neckarau-v1";
+let save={name:"Clara",xp:0,stickers:[],best:{runde:0,blitz:0},mistakes:[],sound:true,topics:Object.keys(TOPICS)};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)save=Object.assign(save,s)}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+
+/* ---------- Fragen-Generator ---------- */
+function makeQ(topic,q,right,wrongs,exp,key,keepOrder){
+  let opts=[{t:right,ok:true},...wrongs.map(w=>({t:w.t,why:w.why,ok:false}))];
+  if(keepOrder) opts.sort((a,b)=>a.ord-b.ord); else opts=shuffle(opts);
+  return {topic,q,opts,exp,key};
+}
+const active=()=>save.topics.length?save.topics:Object.keys(TOPICS);
+const inT=t=>active().includes(t);
+
+const GEN={
+ hand(){const pool=HAND.map((h,i)=>({...h,i})).filter(h=>inT(h.t));if(!pool.length)return null;const h=pick(pool);
+   const opts=h.o.map((t,k)=>({t,ok:k===h.c}));return {topic:h.t,q:h.q,opts:shuffle(opts),exp:h.x,key:"h"+h.i}},
+ epoch(){const pool=EPITEMS.filter(e=>inT(e[2]));if(!pool.length)return null;const it=pick(pool);const E=EPOCHS[it[1]];
+   const opts=EPOCHS.map((ep,k)=>({t:ep.n,ok:k===it[1],why:`${ep.n}: ${ep.span}.`}));
+   return {topic:it[2],q:`In welche Epoche gehört das: „${it[0]}“?`,opts,exp:`„${it[0]}“ gehört ${E.in} (${E.span}). ${it[3]}`,key:"e"+it[0]}},
+ not(){const cands=[0,1,2,3].filter(k=>EPITEMS.filter(e=>e[1]===k&&inT(e[2])).length>=3);if(!cands.length)return null;
+   const k=pick(cands),E=EPOCHS[k];const inn=shuffle(EPITEMS.filter(e=>e[1]===k&&inT(e[2]))).slice(0,3);
+   const odd=pick(EPITEMS.filter(e=>e[1]!==k));const O=EPOCHS[odd[1]];
+   return makeQ(odd[2],`Was passt NICHT ${E.in}?`,odd[0],inn.map(e=>({t:e[0],why:`Das passt ${E.in}. ${e[3]}`})),
+     `„${odd[0]}“ gehört ${O.in} (${O.span}). Die anderen drei passen ${E.in}.`,"n"+k+odd[0])},
+ year(){const pool=EVENTS.filter(e=>e.exact&&inT(e.t));if(!pool.length)return null;const ev=pick(pool);
+   const others=shuffle(EVENTS.filter(e=>e.exact&&e!==ev)).slice(0,3);
+   return makeQ(ev.t,`In welchem Jahr ${ev.s}?`,String(ev.y),others.map(o=>({t:String(o.y),why:`Im Jahr ${o.y} ${o.s}.`})),`Im Jahr ${ev.y} ${ev.s}.`,"y"+ev.y)},
+ order(){let pool=EVENTS.filter(e=>inT(e.t));if(pool.length<4)pool=EVENTS;
+   for(let tries=0;tries<40;tries++){const s=shuffle(pool).slice(0,4).sort((a,b)=>a.y-b.y);
+     let ok=true;for(let i=1;i<4;i++)if(s[i].y-s[i-1].y<50)ok=false;if(!ok)continue;
+     const first=Math.random()<.5;const tgt=first?s[0]:s[3];
+     return makeQ(tgt.t,`Welches Ereignis geschah als ${first?"ERSTES":"LETZTES"}?`,tgt.n,s.filter(e=>e!==tgt).map(e=>({t:e.n,why:`Das war ${e.lab}.`})),
+       "Die richtige Reihenfolge: "+s.map(e=>`${e.n} (${e.lab})`).join(" → ")+".","o"+s.map(e=>e.y).join())}
+   return null},
+ math(){if(!inT("mannheim")&&!inT("epochen")&&!inT("mittelalter"))return null;
+   const ex=EVENTS.filter(e=>e.exact&&e.y!==1618);
+   if(Math.random()<.35){const ev=pick(ex);const d=NOW-ev.y;
+     return mathQ(ev.t,`Wie viele Jahre ist es her, dass ${ev.s.replace(/^(\S+) (.*)$/,"$2 $1")}? Wir haben das Jahr ${NOW}.`,d,`${NOW} − ${ev.y}`,"mh"+ev.y)}
+   const [a,b]=shuffle(ex).slice(0,2).sort((p,q)=>p.y-q.y);const d=b.y-a.y;
+   return mathQ(b.t,`Wie viele Jahre liegen zwischen ${a.g} (${a.y}) und ${b.g} (${b.y})?`,d,`${b.y} − ${a.y}`,"mb"+a.y+b.y)},
+ term(){const pool=TERMS.filter(t=>inT(t[2]));if(!pool.length)return null;const T=pick(pool);
+   const same=shuffle(TERMS.filter(x=>x!==T&&x[3]===T[3])),rest=shuffle(TERMS.filter(x=>x!==T&&x[3]!==T[3]));
+   const ds=same.concat(rest).slice(0,3);
+   if(Math.random()<.5) return makeQ(T[2],`Was bedeutet „${T[0]}“?`,cap(T[1]),ds.map(d=>({t:cap(d[1]),why:`Das beschreibt „${d[0]}“.`})),`${T[0]}: ${T[1]}.`,"ta"+T[0]);
+   return makeQ(T[2],`Wie nennt man das: ${T[1]}?`,T[0],ds.map(d=>({t:d[0],why:`„${d[0]}“ ist ${d[1]}.`})),`Das ist „${T[0]}“: ${T[1]}.`,"tb"+T[0])}
+};
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function mathQ(topic,q,d,calc,key){
+  const c=shuffle([d+100,d-100,d+10,d-10,d+1,d-1].filter(v=>v>0&&v!==d)).slice(0,3);
+  return makeQ(topic,q,d+" Jahre",c.map(v=>({t:v+" Jahre",why:`Rechne nochmal: ${calc} = ${d}, nicht ${v}.`})),`Rechnung: ${calc} = ${d} Jahre.`,key)}
+const WEIGHTS=[["hand",28],["epoch",14],["not",10],["year",14],["order",10],["math",9],["term",18]];
+function generate(used){
+  for(let i=0;i<60;i++){let r=rnd(103),g="hand";for(const [k,w] of WEIGHTS){if(r<w){g=k;break}r-=w}
+    const q=GEN[g]();if(q&&!used.has(q.key)){used.add(q.key);return q}}
+  return GEN.epoch()||GEN.term();
+}
+
+/* ---------- Ton ---------- */
+let actx=null;
+function beep(notes){if(!save.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  let t=actx.currentTime;for(const [f,d,type] of notes){const o=actx.createOscillator(),g=actx.createGain();o.type=type||"triangle";o.frequency.value=f;
+  g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}}
+const SND={ok:()=>beep([[523,.12],[659,.12],[784,.22]]),bad:()=>beep([[220,.25,"sawtooth"],[165,.3,"sawtooth"]]),chest:()=>beep([[784,.1],[988,.1],[1175,.1],[1568,.3]]),end:()=>beep([[523,.15],[659,.15],[784,.15],[1047,.4]])};
+
+/* ---------- Konfetti ---------- */
+const cv=$("#fx"),cx=cv.getContext("2d");let parts=[],raf=null;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(n=90){if(reduce)return;cv.width=innerWidth;cv.height=innerHeight;const cols=["#c9772f","#e7ae1f","#d8435c","#16a394","#ff6f1f","#4aa8f0"];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*12-3,s:6+Math.random()*6,c:pick(cols),r:Math.random()*6,life:90});
+  if(!raf)tick()}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.life-->0);
+  for(const p of parts){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+  raf=parts.length?requestAnimationFrame(tick):null;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+function floaty(text,el){const r=el.getBoundingClientRect();const f=document.createElement("div");f.className="floaty";f.textContent=text;
+  f.style.left=(r.left+r.width/2-40)+"px";f.style.top=(r.top-10)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1200)}
+
+/* ---------- Rang ---------- */
+function rankOf(xp){let i=0;RANKS.forEach((r,k)=>{if(xp>=r[0])i=k});return i}
+function renderRank(){const i=rankOf(save.xp);const nxt=RANKS[i+1];
+  $("#rankName").textContent=RANKS[i][1];
+  $("#rankXp").textContent=nxt?`${save.xp} Zeitpunkte · noch ${nxt[0]-save.xp} bis „${nxt[1]}“`:`${save.xp} Zeitpunkte · höchster Rang!`;
+  const max=RANKS[RANKS.length-1][0];const p=Math.min(1,save.xp/max);
+  $("#tm").style.left=(p*100)+"%";$("#shade").style.width=((1-p)*100)+"%";
+  $("#albumCount").textContent=`${save.stickers.length}/${STICKERS.length}`;
+  $("#soundBtn").textContent=save.sound?"🔊 Ton":"🔇 Ton";$("#soundBtn").setAttribute("aria-pressed",save.sound)}
+
+/* ---------- Startbildschirm ---------- */
+function home(){
+  stopTimer();
+  const v=$("#view");
+  v.innerHTML=`
+  <div class="hello"><label for="nameIn">👋 Zeitreisende:</label><input id="nameIn" value="${esc(save.name)}" maxlength="20" autocomplete="off"><span>Wähle dein Abenteuer!</span></div>
+  <div class="modes">
+    <button class="mode m1" data-mode="runde" type="button"><span class="e">🕰️</span><b>Zeitreise-Runde</b><span>15 Fragen. Falsche Fragen kommen als Bumerang zurück.</span></button>
+    <button class="mode m2" data-mode="blitz" type="button"><span class="e">⚡</span><b>Blitzrunde</b><span>90 Sekunden. Schnelle Antworten bringen Blitz-Bonus.</span></button>
+    <button class="mode m3" data-mode="fehler" type="button"><span class="e">🪃</span><b>Fehler-Training</b><span>${save.mistakes.length?`${save.mistakes.length} Fragen zum Üben gesammelt.`:"Noch keine Fehler gesammelt."}</span></button>
+  </div>
+  <div class="box"><h3>Welche Themen?</h3><div class="chips" id="chips">
+    ${Object.entries(TOPICS).map(([k,[n,e]])=>`<button class="chip" type="button" data-t="${k}" aria-pressed="${save.topics.includes(k)}">${e} ${n}</button>`).join("")}
+  </div></div>
+  <div class="box"><h3>So sammelst du Boni</h3><div class="rules">
+    <div class="rule"><span class="ri">🔥</span><div><b>Feuer-Serie</b>3 richtig in Folge: Punkte ×2. Ab 5: ×3. Ab 8: ×4 im Mammut-Modus.</div></div>
+    <div class="rule"><span class="ri">🎁</span><div><b>Schatztruhe</b>Nach jeder 5. richtigen Antwort darfst du eine von drei Truhen öffnen.</div></div>
+    <div class="rule"><span class="ri">🪙</span><div><b>Römische Goldmünze</b>Aus der Truhe: Die nächsten 3 Fragen zählen doppelt.</div></div>
+    <div class="rule"><span class="ri">🃏</span><div><b>Joker</b>🪨 Faustkeil streicht zwei falsche Antworten. 📊 Klassen-Umfrage zeigt, was die Klasse tippt. 🛸 Zeitsprung überspringt eine Frage, ohne die Serie zu verlieren.</div></div>
+    <div class="rule"><span class="ri">🪃</span><div><b>Bumerang</b>Eine falsche Frage kommt kurz danach zurück. Jetzt richtig? Comeback-Bonus +15!</div></div>
+    <div class="rule"><span class="ri">📒</span><div><b>Sammelalbum</b>14 Sticker von Mammut Max bis zum Wasserturm. Manche gibt es nur für Rekorde.</div></div>
+  </div></div>
+  <div class="best"><span>🏆 Rekord Zeitreise-Runde: ${save.best.runde}</span><span>⚡ Rekord Blitzrunde: ${save.best.blitz}</span></div>`;
+  $("#nameIn").addEventListener("input",e=>{save.name=e.target.value.trim()||"Zeitreisende";persist()});
+  v.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>start(b.dataset.mode)));
+  v.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.t;
+    save.topics=save.topics.includes(t)?save.topics.filter(x=>x!==t):[...save.topics,t];
+    if(!save.topics.length)save.topics=[t];persist();v.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",save.topics.includes(c.dataset.t)))}));
+}
+
+/* ---------- Spiel ---------- */
+let G=null,timer=null;
+function start(mode){
+  if(mode==="fehler"&&!save.mistakes.length){toast("Noch keine Fehler gesammelt. Spiel erst eine Runde!");return}
+  G={mode,used:new Set(),queue:[],n:0,total:mode==="runde"?15:mode==="fehler"?Math.min(15,save.mistakes.length):Infinity,
+     score:0,streak:0,bestStreak:0,correct:0,answered:0,gold:0,jokers:{fifty:1,poll:1,skip:1},wrongList:[],time:90,qStart:0,answeredNow:false,newSticker:[]};
+  if(mode==="fehler")G.queue=shuffle(save.mistakes).slice(0,G.total).map(q=>({...q,fromMist:true}));
+  next();
+  if(mode==="blitz")startTimer();
+}
+function startTimer(){stopTimer();timer=setInterval(()=>{if(!G||G.answeredNow||document.querySelector(".modal"))return;G.time--;
+  const el=$("#timePill");if(el){el.textContent="⏱️ "+G.time+" s";el.classList.toggle("low",G.time<=10)}if(G.time<=0)finish()},1000)}
+function stopTimer(){if(timer)clearInterval(timer);timer=null}
+function next(){
+  if(G.n>=G.total||(G.mode==="blitz"&&G.time<=0))return finish();
+  let q=null;
+  const bi=G.queue.findIndex(x=>x.dueAt!==undefined&&x.dueAt<=G.n);
+  if(bi>=0)q=G.queue.splice(bi,1)[0];
+  else if(G.mode==="fehler")q=G.queue.shift();
+  else q=generate(G.used);
+  if(!q)return finish();
+  G.q=q;G.n++;G.answeredNow=false;G.qStart=Date.now();
+  renderQ();
+}
+function mult(){return G.streak>=8?4:G.streak>=5?3:G.streak>=3?2:1}
+function renderQ(){
+  const q=G.q,v=$("#view");const [tn,te]=TOPICS[q.topic]||["Geschichte","📚"];
+  const prog=G.mode==="blitz"?(G.time/90*100):((G.n-1)/G.total*100);
+  v.innerHTML=`
+  <div class="hud">
+    <span class="pill">⭐ <span id="scoreV">${G.score}</span></span>
+    <span class="pill fire" title="Feuer-Serie">🔥 ${G.streak}${mult()>1?` · ×${mult()}`:""}</span>
+    ${G.gold?`<span class="pill gold">🪙 ×2 noch ${G.gold}</span>`:""}
+    ${G.mode==="blitz"?`<span class="pill time" id="timePill">⏱️ ${G.time} s</span>`:`<span class="pill">Frage ${G.n}/${G.total}</span>`}
+    <span class="spacer"></span>
+    <button class="iconbtn" id="quit" type="button">🏠 Menü</button>
+  </div>
+  <div class="progress"><i style="width:${prog}%"></i></div>
+  <article class="qcard">
+    <div class="qmeta"><span class="tag">${te} ${tn}</span>${q.dueAt!==undefined?`<span class="boom">🪃 Bumerang-Frage</span>`:""}${q.fromMist?`<span class="boom">🪃 Aus deinem Fehler-Heft</span>`:""}</div>
+    <h2 class="qtext">${esc(q.q)}</h2>
+    <div class="opts" id="opts">${q.opts.map((o,i)=>`<button class="opt" type="button" data-i="${i}"><span class="k">${"ABCD"[i]}</span><span class="t">${esc(o.t)}</span></button>`).join("")}</div>
+    <div class="jokers" id="jokers">
+      <button class="joker" type="button" data-j="fifty" ${G.jokers.fifty?"":"disabled"}>🪨 Faustkeil 50:50 <b>${G.jokers.fifty}</b></button>
+      <button class="joker" type="button" data-j="poll" ${G.jokers.poll?"":"disabled"}>📊 Klassen-Umfrage <b>${G.jokers.poll}</b></button>
+      <button class="joker" type="button" data-j="skip" ${G.jokers.skip?"":"disabled"}>🛸 Zeitsprung <b>${G.jokers.skip}</b></button>
+    </div>
+    <div id="fb"></div>
+  </article>`;
+  $("#quit").addEventListener("click",()=>{if(G.answered)finish();else{G=null;home()}});
+  v.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.i)));
+  v.querySelectorAll(".joker").forEach(b=>b.addEventListener("click",()=>joker(b.dataset.j)));
+}
+function joker(j){
+  if(G.answeredNow||!G.jokers[j])return;G.jokers[j]--;
+  const btns=[...document.querySelectorAll(".opt")];
+  if(j==="fifty"){const wrong=shuffle(G.q.opts.map((o,i)=>i).filter(i=>!G.q.opts[i].ok&&!btns[i].disabled)).slice(0,2);
+    wrong.forEach(i=>{btns[i].disabled=true;btns[i].classList.add("gone")})}
+  if(j==="poll"){const c=G.q.opts.findIndex(o=>o.ok);let left=100;const p=G.q.opts.map(()=>0);p[c]=45+rnd(30);left-=p[c];
+    const others=G.q.opts.map((o,i)=>i).filter(i=>i!==c);others.forEach((i,k)=>{const v=k===others.length-1?left:rnd(left+1);p[i]=v;left-=v});
+    btns.forEach((b,i)=>{const s=document.createElement("span");s.className="pct";s.textContent=p[i]+" %";b.appendChild(s)})}
+  if(j==="skip"){G.n--;G.used.add(G.q.key);floaty("🛸 Zeitsprung!",$("#jokers"));setTimeout(next,450);return}
+  document.querySelectorAll(".joker").forEach(b=>{const k=b.dataset.j;b.querySelector("b").textContent=G.jokers[k];b.disabled=!G.jokers[k]});
+}
+function answer(i){
+  if(G.answeredNow)return;G.answeredNow=true;G.answered++;
+  const q=G.q,o=q.opts[i],ci=q.opts.findIndex(x=>x.ok);const btns=[...document.querySelectorAll(".opt")];
+  btns.forEach(b=>b.disabled=true);btns[ci].classList.add("right");
+  let html="";
+  if(o.ok){
+    G.streak++;G.correct++;G.bestStreak=Math.max(G.bestStreak,G.streak);
+    let pts=10*mult();const bonus=[];
+    if(mult()>1)bonus.push(`🔥 ×${mult()}`);
+    if(G.gold){pts*=2;G.gold--;bonus.push("🪙 ×2")}
+    if(q.dueAt!==undefined||q.fromMist){pts+=15;bonus.push("🪃 +15 Comeback")}
+    if(G.mode==="blitz"&&Date.now()-G.qStart<6000){pts+=5;bonus.push("⚡ +5 Blitz")}
+    if(q.fromMist||q.dueAt!==undefined)save.mistakes=save.mistakes.filter(m=>m.key!==q.key);
+    G.score+=pts;SND.ok();confetti(G.streak>=5?140:70);floaty("+"+pts,btns[ci]);
+    html=`<div class="feedback ok" role="status"><div class="fbhead"><span class="big">${G.streak>=8?"🦣":G.streak>=5?"🔥":"🎉"}</span><span>${pick(PRAISE)}</span><span class="fbpts">+${pts}</span></div>
+      ${bonus.length?`<div class="fbline"><b>Bonus:</b> ${bonus.join(" · ")}</div>`:""}
+      <div class="fbline">💡 ${esc(q.exp)}</div>`;
+    if(G.streak===3)html+=`<div class="fbline"><b>Feuer-Serie gestartet!</b> Ab jetzt zählen deine Punkte doppelt.</div>`;
+    if(G.streak===8)html+=`<div class="fbline"><b>🦣 MAMMUT-MODUS!</b> Vierfache Punkte!</div>`;
+    if(G.streak===5&&addSticker(2))html+=`<div class="fbline"><b>Neuer Sticker:</b> 🔥 Lagerfeuer für 5 richtige in Folge!</div>`;
+    if(G.streak===10&&addSticker(10))html+=`<div class="fbline"><b>Neuer Sticker:</b> 👑 Kurfürstenkrone für 10 richtige in Folge!</div>`;
+    if(G.correct===1&&addSticker(0))html+=`<div class="fbline"><b>Neuer Sticker:</b> 🦣 Mammut Max begleitet dich jetzt!</div>`;
+  }else{
+    const lost=G.streak;G.streak=0;btns[i].classList.add("wrong");SND.bad();
+    G.wrongList.push({q:q.q,right:q.opts[ci].t,mine:o.t,why:o.why,exp:q.exp});
+    if(!save.mistakes.some(m=>m.key===q.key)){const {dueAt,fromMist,...clean}=q;save.mistakes.push(clean);if(save.mistakes.length>40)save.mistakes.shift()}
+    if(G.mode==="runde"&&q.dueAt===undefined){const {dueAt,...c}=q;G.queue.push({...c,opts:shuffle(c.opts),dueAt:G.n+2})}
+    html=`<div class="feedback bad" role="status"><div class="fbhead"><span class="big">🙈</span><span>${pick(COMFORT)}</span></div>
+      <div class="fbline">✅ <b>Richtig ist:</b> ${esc(q.opts[ci].t)}</div>
+      <div class="fbline">💡 ${esc(q.exp)}</div>
+      <div class="fbline">❌ <b>Deine Antwort:</b> ${esc(o.t)}${o.why?` – ${esc(o.why)}`:""}</div>
+      ${lost>=3?`<div class="fbline">Deine Feuer-Serie von ${lost} ist erloschen. Starte gleich eine neue!</div>`:""}
+      ${G.mode==="runde"&&q.dueAt===undefined?`<div class="fbline">🪃 Diese Frage kommt gleich als Bumerang zurück.</div>`:""}`;
+  }
+  persist();
+  html+=`<button class="next" id="nextBtn" type="button">Weiter ➜</button></div>`;
+  $("#fb").innerHTML=html;$("#scoreV").textContent=G.score;
+  document.querySelector(".pill.fire").textContent=`🔥 ${G.streak}${mult()>1?` · ×${mult()}`:""}`;
+  document.querySelectorAll(".joker").forEach(b=>b.disabled=true);
+  const nb=$("#nextBtn");nb.focus({preventScroll:true});$("#fb").scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"});
+  nb.addEventListener("click",()=>{if(o.ok&&G.correct%5===0)chest(next);else next()});
+}
+function addSticker(idx){if(save.stickers.includes(idx))return false;save.stickers.push(idx);G&&G.newSticker.push(idx);persist();renderRank();return true}
+
+/* ---------- Schatztruhe ---------- */
+function chest(after){
+  SND.chest();
+  const root=$("#modalRoot");
+  root.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="chT"><div class="mbox">
+    <h2 id="chT">🎁 Schatztruhe!</h2><p>${G.correct} richtige Antworten! Wähle eine Truhe.</p>
+    <div class="chests"><button class="chest" type="button" aria-label="Truhe 1">🧰</button><button class="chest" type="button" aria-label="Truhe 2">🧰</button><button class="chest" type="button" aria-label="Truhe 3">🧰</button></div>
+    <div id="rw"></div></div></div>`;
+  root.querySelectorAll(".chest").forEach(b=>b.addEventListener("click",()=>{
+    root.querySelectorAll(".chest").forEach(c=>c.disabled=true);b.textContent="✨";
+    const locked=STICKERS.map((s,i)=>i).filter(i=>!save.stickers.includes(i)&&![0,2,10].includes(i));
+    const opts=["pts","joker","gold"];if(locked.length)opts.push("sticker","sticker");
+    const kind=pick(opts);let msg="";
+    if(kind==="pts"){G.score+=50;msg="⭐ 50 Extrapunkte!"}
+    if(kind==="joker"){const j=pick(["fifty","poll","skip"]);G.jokers[j]++;msg={fifty:"🪨 Ein Faustkeil-Joker!",poll:"📊 Ein Umfrage-Joker!",skip:"🛸 Ein Zeitsprung-Joker!"}[j]}
+    if(kind==="gold"){G.gold+=3;msg="🪙 Römische Goldmünze: Die nächsten 3 Fragen zählen doppelt!"}
+    if(kind==="sticker"){const s=pick(locked);addSticker(s);msg=`📒 Neuer Sticker: ${STICKERS[s][0]} ${STICKERS[s][1]}!`}
+    confetti(120);
+    $("#rw").innerHTML=`<div class="reward">${msg}</div><button class="next" id="chOk" type="button">Weiter reisen ➜</button>`;
+    $("#chOk").focus();$("#chOk").addEventListener("click",()=>{root.innerHTML="";after()})}));
+}
+
+/* ---------- Ende ---------- */
+function finish(){
+  stopTimer();if(!G)return home();
+  const pct=G.answered?G.correct/G.answered:0;const stars=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
+  const before=rankOf(save.xp);save.xp+=G.score;const after=rankOf(save.xp);
+  let rec=false;if(G.mode!=="fehler"&&G.score>save.best[G.mode]){save.best[G.mode]=G.score;rec=true}
+  const extra=[];
+  if(G.mode==="runde"&&G.answered>=15&&G.correct===G.answered&&addSticker(9))extra.push("🏰 Burg-Sticker für eine fehlerfreie Runde!");
+  if(G.mode==="blitz"&&G.correct>=12&&addSticker(12))extra.push("🚗 Benz-Auto-Sticker für 12 richtige in der Blitzrunde!");
+  if(rec&&addSticker(13))extra.push("🗼 Wasserturm-Sticker für deinen ersten Rekord!");
+  persist();renderRank();SND.end();if(stars>=2)confetti(160);
+  const medal=stars===3?"🥇":stars===2?"🥈":stars===1?"🥉":"🦣";
+  const title=stars===3?`Großartig, ${esc(save.name)}!`:stars===2?`Sehr gut, ${esc(save.name)}!`:stars===1?`Gut gemacht, ${esc(save.name)}!`:`Weiter üben, ${esc(save.name)}!`;
+  $("#modalRoot").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="enT"><div class="mbox">
+    <div style="font-size:60px">${medal}</div><h2 id="enT">${title}</h2>
+    <div class="stars" aria-label="${stars} von 3 Sternen">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
+    ${rec?`<div class="rankup">🏆 Neuer Rekord!</div>`:""}
+    ${after>before?`<div class="rankup">⬆️ Neuer Rang: ${RANKS[after][1]}!</div>`:""}
+    ${extra.map(x=>`<div class="rankup">${x}</div>`).join("")}
+    <div class="endstats"><div>Punkte<b>${G.score}</b></div><div>Richtig<b>${G.correct}/${G.answered}</b></div><div>Beste Serie<b>🔥${G.bestStreak}</b></div></div>
+    ${G.wrongList.length?`<div class="review"><h3 style="font-size:17px;margin-bottom:6px">Das schauen wir nochmal an:</h3>${G.wrongList.map(w=>`<details><summary>${esc(w.q)}</summary><p>✅ ${esc(w.right)}<br>❌ Du: ${esc(w.mine)}${w.why?` – ${esc(w.why)}`:""}<br>💡 ${esc(w.exp)}</p></details>`).join("")}</div>`:`<p>Keine einzige falsche Antwort. Wow!</p>`}
+    <div class="btnrow"><button class="btn b1" id="again" type="button">🔁 Nochmal</button>${save.mistakes.length?`<button class="btn b2" id="mist" type="button">🪃 Fehler üben</button>`:""}<button class="btn b3" id="menu" type="button">🏠 Menü</button></div>
+  </div></div>`;
+  const mode=G.mode;G=null;
+  $("#again").addEventListener("click",()=>{$("#modalRoot").innerHTML="";start(mode==="fehler"&&!save.mistakes.length?"runde":mode)});
+  $("#menu").addEventListener("click",()=>{$("#modalRoot").innerHTML="";home()});
+  const m=$("#mist");if(m)m.addEventListener("click",()=>{$("#modalRoot").innerHTML="";start("fehler")});
+  $("#again").focus();
+}
+
+/* ---------- Album, Ton, Toast ---------- */
+function album(){
+  $("#modalRoot").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="alT"><div class="mbox">
+    <h2 id="alT">📒 Dein Zeitreise-Album</h2><p>${save.stickers.length} von ${STICKERS.length} Stickern gesammelt. Sticker gibt es in Schatztruhen und für Rekorde.</p>
+    <div class="album">${STICKERS.map((s,i)=>`<div class="stk ${save.stickers.includes(i)?"have":""}"><span class="se">${s[0]}</span>${save.stickers.includes(i)?esc(s[1]):"???"}</div>`).join("")}</div>
+    <button class="next" id="alOk" type="button">Schließen</button></div></div>`;
+  $("#alOk").focus();$("#alOk").addEventListener("click",()=>$("#modalRoot").innerHTML="");
+}
+function toast(msg){const t=document.createElement("div");t.className="floaty";t.style.cssText="left:50%;top:40%;transform:translateX(-50%);font-size:20px;color:var(--ink);background:var(--card);padding:10px 16px;border-radius:14px;border:2px solid var(--ink)";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+$("#albumBtn").addEventListener("click",album);
+$("#soundBtn").addEventListener("click",()=>{save.sound=!save.sound;persist();renderRank()});
+document.addEventListener("keydown",e=>{
+  if(document.querySelector(".modal")||!G||!G.q)return;if(e.target.tagName==="INPUT")return;
+  const k=e.key.toUpperCase();const idx="ABCD".indexOf(k)>=0?"ABCD".indexOf(k):"1234".indexOf(k);
+  if(!G.answeredNow&&idx>=0){const b=document.querySelectorAll(".opt")[idx];if(b&&!b.disabled)answer(idx)}
+});
+renderRank();home();
+</script>
