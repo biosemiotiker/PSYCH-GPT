@@ -6,6 +6,7 @@ Alle wichtigen Änderungen an PSYCH-GPT sind in dieser Datei dokumentiert.
 
 ### Hinzugefügt
 
+- `ki-index/`: persönlicher, kalibrierter Index für KI-generierte Texte (Stilometrie, Burrows' Delta, General Impostors, log-odds-Exzessvokabular, Fast-DetectGPT, Binoculars; verschachtelte Gruppen-Kreuzvalidierung mit Bericht)
 - GitHub-ready Repository mit vollständiger Dokumentation
 - Portable Analyse-Skripte mit Umgebungsvariablen
 - Setup-Skript für einfache Einrichtung

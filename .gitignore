@@ -130,3 +130,14 @@ __pycache__/
 # .py .R .Rmd .Rscript .m .sh .c .h .pl .html .md .txt
 # .ipynb .json (Config) .yaml .yml .xml .ini .cfg
 # ============================================================================
+
+# ============================================================================
+# ki-index: private Textkorpora, Merkmale, Modelle und Caches nie committen
+# ============================================================================
+ki-index/korpus/
+korpus/
+.ki_index_cache/
+*.pkl
+*.joblib
+*.joblib.json
+ki-index/bericht/
