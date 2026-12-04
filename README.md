@@ -64,7 +64,6 @@ PSYCH-GPT/
 │   ├── slurm_forecast_*.sh
 │   ├── run_forecast_parallel.py
 │   └── run_encoder_all_tasks_parallel.py
-├── ki-index/                  # Persönlicher KI-Index für Texte (siehe ki-index/README.md)
 ├── paper/                     # Manuskripte (exkludiert)
 ├── setup.sh                   # Installations-Skript
 ├── requirements.txt           # Python-Abhängigkeiten
@@ -118,10 +117,6 @@ sbatch scripts/slurm_forecast_aal3_pieman.sh
 # Parallel Runner (lokal)
 python scripts/run_forecast_parallel.py --workers 10
 ```
-
-## KI-Index für eigene Texte
-
-Das eigenständige Paket `ki-index/` schätzt mit Stilometrie, Burrows' Delta, Exzessvokabular, Fast-DetectGPT und Binoculars, wie stark ein Text vom eigenen Schreibprofil in Richtung typischer Sprachmodell-Ausgaben abweicht. Der Index wird kalibriert und verschachtelt validiert. Installation, Methodik und Grenzen beschreibt `ki-index/README.md`.
 
 ## Umgebungsvariablen
 
